@@ -140,10 +140,9 @@ fun ProSyncScreen(
             onToggleDynamicColor = onToggleDynamicColor,
             onToggleKeepScreenOn = onToggleKeepScreenOn,
             onOpenPrivacy = {
-                val intent = Intent(
-                    Intent.ACTION_VIEW,
-                    Uri.parse("https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#lane-deck"),
-                )
+                val url =
+                    "https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#lane-deck"
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
                 runCatching { context.startActivity(intent) }
             },
         )

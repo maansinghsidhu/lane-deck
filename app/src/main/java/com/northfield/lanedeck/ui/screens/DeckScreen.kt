@@ -37,6 +37,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.northfield.lanedeck.domain.SwimPhysicsEngine
+import com.northfield.lanedeck.domain.SwimSetDeck
 import com.northfield.lanedeck.ui.DeckDestination
 import com.northfield.lanedeck.ui.LaneDeckUiState
 import com.northfield.lanedeck.ui.components.PoolsideDeckCards
@@ -55,7 +56,6 @@ fun DeckScreen(
     onNavigate: (DeckDestination) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val haptics = LocalHapticFeedback.current
     val activeDeck = state.activeDeck
 
     Column(
@@ -65,43 +65,7 @@ fun DeckScreen(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        // Active deck summary header
-        Surface(
-            color = MaterialTheme.colorScheme.surfaceVariant,
-            shape = RoundedCornerShape(16.dp),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = activeDeck?.title ?: "Poolside Pace Deck",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        text = if (activeDeck != null) {
-                            "${activeDeck.totalDistance}${activeDeck.course.unitLabel} total · " +
-                                "${activeDeck.blocks.size} blocks"
-                        } else {
-                            "Ready for poolside interval timing"
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Text(
-                    text = "CSS ${SwimPhysicsEngine.formatTimeMMSS(state.latestCssPace100)}",
-                    style = TabularMetricStyle,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
-        }
-
+        DeckHeaderSummary(activeDeck = activeDeck, latestCssPace100 = state.latestCssPace100)
         Spacer(modifier = Modifier.height(14.dp))
 
         SweepPaceClockCanvas(
@@ -110,73 +74,14 @@ fun DeckScreen(
             isRunning = state.clock.isRunning,
             flashActive = state.settings.flashCueEnabled,
         )
-
         Spacer(modifier = Modifier.height(14.dp))
 
-        // Oversized wet-finger controls (>= 56dp height)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Button(
-                onClick = {
-                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                    onToggleClock()
-                },
-                shape = RoundedCornerShape(18.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (state.clock.isRunning) {
-                        MaterialTheme.colorScheme.secondary
-                    } else {
-                        MaterialTheme.colorScheme.primary
-                    },
-                ),
-                modifier = Modifier
-                    .weight(1.4f)
-                    .heightIn(min = 58.dp)
-                    .testTag("btn_start_pause_clock"),
-            ) {
-                Icon(
-                    imageVector = if (state.clock.isRunning) Icons.Default.Pause else Icons.Default.PlayArrow,
-                    contentDescription = if (state.clock.isRunning) "Pause clock" else "Start clock",
-                )
-                Spacer(modifier = Modifier.padding(horizontal = 4.dp))
-                Text(
-                    text = if (state.clock.isRunning) "PAUSE" else "START DECK",
-                    style = MaterialTheme.typography.titleMedium,
-                )
-            }
-
-            FilledTonalButton(
-                onClick = {
-                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    onNextRepOrCard()
-                },
-                shape = RoundedCornerShape(18.dp),
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 58.dp)
-                    .testTag("btn_next_rep"),
-            ) {
-                Icon(imageVector = Icons.Default.SkipNext, contentDescription = "Next rep")
-                Spacer(modifier = Modifier.padding(horizontal = 2.dp))
-                Text("NEXT")
-            }
-
-            OutlinedButton(
-                onClick = {
-                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    onResetClock()
-                },
-                shape = RoundedCornerShape(18.dp),
-                modifier = Modifier
-                    .heightIn(min = 58.dp)
-                    .testTag("btn_reset_clock"),
-            ) {
-                Icon(imageVector = Icons.Default.Refresh, contentDescription = "Reset clock")
-            }
-        }
-
+        DeckActionControls(
+            isRunning = state.clock.isRunning,
+            onToggleClock = onToggleClock,
+            onNextRepOrCard = onNextRepOrCard,
+            onResetClock = onResetClock,
+        )
         Spacer(modifier = Modifier.height(14.dp))
 
         if (activeDeck != null && activeDeck.blocks.isNotEmpty()) {
@@ -197,33 +102,150 @@ fun DeckScreen(
         }
 
         Spacer(modifier = Modifier.height(12.dp))
+        DeckCueToggles(
+            audioEnabled = state.settings.audioCueEnabled,
+            flashEnabled = state.settings.flashCueEnabled,
+            onToggleAudio = onToggleAudio,
+            onToggleFlash = onToggleFlash,
+        )
+    }
+}
 
+@Composable
+private fun DeckHeaderSummary(activeDeck: SwimSetDeck?, latestCssPace100: Int) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            FilterChip(
-                selected = state.settings.audioCueEnabled,
-                onClick = { onToggleAudio(!state.settings.audioCueEnabled) },
-                label = { Text(if (state.settings.audioCueEnabled) "Audio Beeps ON" else "Audio Muted") },
-                leadingIcon = {
-                    Icon(
-                        imageVector = if (state.settings.audioCueEnabled) {
-                            Icons.Default.VolumeUp
-                        } else {
-                            Icons.Default.VolumeOff
-                        },
-                        contentDescription = null,
-                    )
-                },
-                modifier = Modifier.testTag("chip_audio_cue"),
-            )
-            FilterChip(
-                selected = state.settings.flashCueEnabled,
-                onClick = { onToggleFlash(!state.settings.flashCueEnabled) },
-                label = { Text(if (state.settings.flashCueEnabled) "3s Flash Cue ON" else "Flash Off") },
-                modifier = Modifier.testTag("chip_flash_cue"),
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = activeDeck?.title ?: "Poolside Pace Deck",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                val subtitle = if (activeDeck != null) {
+                    "${activeDeck.totalDistance}${activeDeck.course.unitLabel} total · " +
+                        "${activeDeck.blocks.size} blocks"
+                } else {
+                    "Ready for poolside interval timing"
+                }
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Text(
+                text = "CSS ${SwimPhysicsEngine.formatTimeMMSS(latestCssPace100)}",
+                style = TabularMetricStyle,
+                color = MaterialTheme.colorScheme.primary,
             )
         }
+    }
+}
+
+@Composable
+private fun DeckActionControls(
+    isRunning: Boolean,
+    onToggleClock: () -> Unit,
+    onNextRepOrCard: () -> Unit,
+    onResetClock: () -> Unit,
+) {
+    val haptics = LocalHapticFeedback.current
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Button(
+            onClick = {
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                onToggleClock()
+            },
+            shape = RoundedCornerShape(18.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = if (isRunning) {
+                    MaterialTheme.colorScheme.secondary
+                } else {
+                    MaterialTheme.colorScheme.primary
+                },
+            ),
+            modifier = Modifier
+                .weight(1.4f)
+                .heightIn(min = 58.dp)
+                .testTag("btn_start_pause_clock"),
+        ) {
+            Icon(
+                imageVector = if (isRunning) Icons.Default.Pause else Icons.Default.PlayArrow,
+                contentDescription = if (isRunning) "Pause clock" else "Start clock",
+            )
+            Spacer(modifier = Modifier.padding(horizontal = 4.dp))
+            Text(
+                text = if (isRunning) "PAUSE" else "START DECK",
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
+
+        FilledTonalButton(
+            onClick = {
+                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onNextRepOrCard()
+            },
+            shape = RoundedCornerShape(18.dp),
+            modifier = Modifier.weight(1f).heightIn(min = 58.dp).testTag("btn_next_rep"),
+        ) {
+            Icon(imageVector = Icons.Default.SkipNext, contentDescription = "Next rep")
+            Spacer(modifier = Modifier.padding(horizontal = 2.dp))
+            Text("NEXT")
+        }
+
+        OutlinedButton(
+            onClick = {
+                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onResetClock()
+            },
+            shape = RoundedCornerShape(18.dp),
+            modifier = Modifier.heightIn(min = 58.dp).testTag("btn_reset_clock"),
+        ) {
+            Icon(imageVector = Icons.Default.Refresh, contentDescription = "Reset clock")
+        }
+    }
+}
+
+@Composable
+private fun DeckCueToggles(
+    audioEnabled: Boolean,
+    flashEnabled: Boolean,
+    onToggleAudio: (Boolean) -> Unit,
+    onToggleFlash: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        FilterChip(
+            selected = audioEnabled,
+            onClick = { onToggleAudio(!audioEnabled) },
+            label = { Text(if (audioEnabled) "Audio Beeps ON" else "Audio Muted") },
+            leadingIcon = {
+                Icon(
+                    imageVector = if (audioEnabled) Icons.Default.VolumeUp else Icons.Default.VolumeOff,
+                    contentDescription = null,
+                )
+            },
+            modifier = Modifier.testTag("chip_audio_cue"),
+        )
+        FilterChip(
+            selected = flashEnabled,
+            onClick = { onToggleFlash(!flashEnabled) },
+            label = { Text(if (flashEnabled) "3s Flash Cue ON" else "Flash Off") },
+            modifier = Modifier.testTag("chip_flash_cue"),
+        )
     }
 }

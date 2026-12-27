@@ -15,11 +15,12 @@ if (file("google-services.json").exists()) {
 }
 
 val keystorePropertiesFile = rootProject.file("keystore.properties")
-val keystoreProperties = Properties().apply {
-    if (keystorePropertiesFile.exists()) {
-        keystorePropertiesFile.inputStream().use { load(it) }
+val keystoreProperties =
+    Properties().apply {
+        if (keystorePropertiesFile.exists()) {
+            keystorePropertiesFile.inputStream().use { load(it) }
+        }
     }
-}
 
 fun resolveKeystoreFile(rawPath: String?): File? {
     if (rawPath.isNullOrBlank()) return null
@@ -36,10 +37,11 @@ val resolvedStoreFile = resolveKeystoreFile(envStorePath) ?: resolveKeystoreFile
 val resolvedStorePassword = System.getenv("PLAY_KEYSTORE_PASSWORD") ?: keystoreProperties.getProperty("storePassword")
 val resolvedKeyAlias = System.getenv("PLAY_KEY_ALIAS") ?: keystoreProperties.getProperty("keyAlias")
 val resolvedKeyPassword = System.getenv("PLAY_KEY_PASSWORD") ?: keystoreProperties.getProperty("keyPassword")
-val hasReleaseSigning = resolvedStoreFile != null &&
-    !resolvedStorePassword.isNullOrBlank() &&
-    !resolvedKeyAlias.isNullOrBlank() &&
-    !resolvedKeyPassword.isNullOrBlank()
+val hasReleaseSigning =
+    resolvedStoreFile != null &&
+        !resolvedStorePassword.isNullOrBlank() &&
+        !resolvedKeyAlias.isNullOrBlank() &&
+        !resolvedKeyPassword.isNullOrBlank()
 
 android {
     namespace = "com.northfield.lanedeck"

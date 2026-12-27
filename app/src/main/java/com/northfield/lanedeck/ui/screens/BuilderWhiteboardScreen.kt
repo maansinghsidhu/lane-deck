@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -57,6 +56,8 @@ import com.northfield.lanedeck.ai.WhiteboardScannerService
 import com.northfield.lanedeck.domain.SwimPhysicsEngine
 import com.northfield.lanedeck.domain.SwimStroke
 import com.northfield.lanedeck.domain.TrainingZone
+import com.northfield.lanedeck.domain.WorkoutBlock
+import com.northfield.lanedeck.domain.WorkoutBlockInput
 import com.northfield.lanedeck.domain.WorkoutPresetType
 import com.northfield.lanedeck.ui.LaneDeckUiState
 import com.northfield.lanedeck.ui.theme.TabularMetricStyle
@@ -65,7 +66,7 @@ import com.northfield.lanedeck.ui.theme.TabularMetricStyle
 fun BuilderWhiteboardScreen(
     state: LaneDeckUiState,
     onCreatePreset: (WorkoutPresetType) -> Unit,
-    onAddBlock: (Int, Int, SwimStroke, TrainingZone, Int, String) -> Unit,
+    onAddBlock: (WorkoutBlockInput) -> Unit,
     onRemoveBlock: (String) -> Unit,
     onActivateDeck: (String) -> Unit,
     onScanWhiteboard: (String, Bitmap?) -> Unit,
@@ -188,18 +189,9 @@ private fun WhiteboardScannerCard(
                     Text(if (pickedBitmap != null) "Photo Attached" else "Pick Photo")
                 }
                 Button(
-                    onClick = {
-                        if (isPro) {
-                            onScanWhiteboard(boardNotes, pickedBitmap)
-                        } else {
-                            onOpenPro()
-                        }
-                    },
+                    onClick = { if (isPro) onScanWhiteboard(boardNotes, pickedBitmap) else onOpenPro() },
                     enabled = !isScanning,
-                    modifier = Modifier
-                        .weight(1.2f)
-                        .heightIn(min = 48.dp)
-                        .testTag("btn_scan_whiteboard"),
+                    modifier = Modifier.weight(1.2f).heightIn(min = 48.dp).testTag("btn_scan_whiteboard"),
                 ) {
                     if (isScanning) {
                         CircularProgressIndicator(strokeWidth = 2.dp)
@@ -225,27 +217,17 @@ private fun WhiteboardScannerCard(
 private fun PresetAndBlockEditorCard(
     state: LaneDeckUiState,
     onCreatePreset: (WorkoutPresetType) -> Unit,
-    onAddBlock: (Int, Int, SwimStroke, TrainingZone, Int, String) -> Unit,
+    onAddBlock: (WorkoutBlockInput) -> Unit,
     onRemoveBlock: (String) -> Unit,
     onActivateDeck: (String) -> Unit,
 ) {
-    var repsText by rememberSaveable { mutableStateOf("4") }
-    var distText by rememberSaveable { mutableStateOf("100") }
-    var restText by rememberSaveable { mutableStateOf("10") }
-    var noteText by rememberSaveable { mutableStateOf("") }
-    var zoneIndex by rememberSaveable { mutableStateOf(TrainingZone.CSS_THRESHOLD.ordinal) }
-
     Card(
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(
-                text = "Quick Preset Generators",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-            )
+            Text("Quick Preset Generators", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(
                     WorkoutPresetType.CSS_THRESHOLD,
@@ -260,7 +242,6 @@ private fun PresetAndBlockEditorCard(
                     }
                 }
             }
-
             if (state.decks.size > 1) {
                 Text("Saved Decks", style = MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -273,82 +254,108 @@ private fun PresetAndBlockEditorCard(
                     }
                 }
             }
-
-            Text("Add Block to Active Deck", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                OutlinedTextField(
-                    value = repsText,
-                    onValueChange = { repsText = it },
-                    label = { Text("Reps") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
-                    modifier = Modifier.weight(1f),
-                )
-                OutlinedTextField(
-                    value = distText,
-                    onValueChange = { distText = it },
-                    label = { Text("Dist") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
-                    modifier = Modifier.weight(1f),
-                )
-                OutlinedTextField(
-                    value = restText,
-                    onValueChange = { restText = it },
-                    label = { Text("Rest (s)") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                TrainingZone.entries.forEach { z ->
-                    FilterChip(
-                        selected = zoneIndex == z.ordinal,
-                        onClick = { zoneIndex = z.ordinal },
-                        label = { Text(z.label) },
-                    )
-                }
-            }
-            OutlinedTextField(
-                value = noteText,
-                onValueChange = { noteText = it },
-                label = { Text("Coach cue (optional)") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
+            BlockBuilderInputs(onAddBlock = onAddBlock)
+            ActiveBlockList(
+                blocks = state.activeDeck?.blocks.orEmpty(),
+                onRemoveBlock = onRemoveBlock,
             )
-            Button(
-                onClick = {
-                    val reps = repsText.toIntOrNull() ?: 4
-                    val dist = distText.toIntOrNull() ?: 100
-                    val rest = restText.toIntOrNull() ?: 10
-                    val zone = TrainingZone.entries[zoneIndex]
-                    onAddBlock(reps, dist, SwimStroke.FREESTYLE, zone, rest, noteText)
-                    noteText = ""
-                },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("btn_add_block"),
-            ) {
-                Icon(Icons.Default.Add, contentDescription = null)
-                Spacer(Modifier.padding(horizontal = 4.dp))
-                Text("Append Block")
-            }
+        }
+    }
+}
 
-            state.activeDeck?.blocks?.forEach { block ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Text(
-                        text = "${block.reps}×${block.distancePerRep} · ${block.zone.label} @ " +
-                            SwimPhysicsEngine.formatTimeMMSS(block.sendOffSeconds),
-                        style = TabularMetricStyle,
-                        modifier = Modifier.weight(1f),
-                    )
-                    IconButton(onClick = { onRemoveBlock(block.id) }) {
-                        Icon(Icons.Default.Delete, contentDescription = "Remove block")
-                    }
-                }
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BlockBuilderInputs(onAddBlock: (WorkoutBlockInput) -> Unit) {
+    var repsText by rememberSaveable { mutableStateOf("4") }
+    var distText by rememberSaveable { mutableStateOf("100") }
+    var restText by rememberSaveable { mutableStateOf("10") }
+    var noteText by rememberSaveable { mutableStateOf("") }
+    var zoneIndex by rememberSaveable { mutableStateOf(TrainingZone.CSS_THRESHOLD.ordinal) }
+
+    Text("Add Block to Active Deck", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        OutlinedTextField(
+            value = repsText,
+            onValueChange = { repsText = it },
+            label = { Text("Reps") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            singleLine = true,
+            modifier = Modifier.weight(1f),
+        )
+        OutlinedTextField(
+            value = distText,
+            onValueChange = { distText = it },
+            label = { Text("Dist") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            singleLine = true,
+            modifier = Modifier.weight(1f),
+        )
+        OutlinedTextField(
+            value = restText,
+            onValueChange = { restText = it },
+            label = { Text("Rest (s)") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            singleLine = true,
+            modifier = Modifier.weight(1f),
+        )
+    }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        TrainingZone.entries.forEach { z ->
+            FilterChip(
+                selected = zoneIndex == z.ordinal,
+                onClick = { zoneIndex = z.ordinal },
+                label = { Text(z.label) },
+            )
+        }
+    }
+    OutlinedTextField(
+        value = noteText,
+        onValueChange = { noteText = it },
+        label = { Text("Coach cue (optional)") },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    Button(
+        onClick = {
+            onAddBlock(
+                WorkoutBlockInput(
+                    reps = repsText.toIntOrNull() ?: 4,
+                    distance = distText.toIntOrNull() ?: 100,
+                    stroke = SwimStroke.FREESTYLE,
+                    zone = TrainingZone.entries[zoneIndex],
+                    restSeconds = restText.toIntOrNull() ?: 10,
+                    note = noteText,
+                ),
+            )
+            noteText = ""
+        },
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("btn_add_block"),
+    ) {
+        Icon(Icons.Default.Add, contentDescription = null)
+        Spacer(Modifier.padding(horizontal = 4.dp))
+        Text("Append Block")
+    }
+}
+
+@Composable
+private fun ActiveBlockList(
+    blocks: List<WorkoutBlock>,
+    onRemoveBlock: (String) -> Unit,
+) {
+    blocks.forEach { block ->
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            val sendOff = SwimPhysicsEngine.formatTimeMMSS(block.sendOffSeconds)
+            Text(
+                text = "${block.reps}×${block.distancePerRep} · ${block.zone.label} @ $sendOff",
+                style = TabularMetricStyle,
+                modifier = Modifier.weight(1f),
+            )
+            IconButton(onClick = { onRemoveBlock(block.id) }) {
+                Icon(Icons.Default.Delete, contentDescription = "Remove block")
             }
         }
     }
@@ -384,10 +391,7 @@ private fun ExportBackupCard(
                 ) {
                     Text("CSV")
                 }
-                OutlinedButton(
-                    onClick = onExportJson,
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                ) {
+                OutlinedButton(onClick = onExportJson, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                     Text("JSON")
                 }
                 OutlinedButton(
@@ -428,9 +432,7 @@ private fun ExportBackupCard(
                         importPayload = ""
                         showImportDialog = false
                     },
-                ) {
-                    Text("Import")
-                }
+                ) { Text("Import") }
             },
             dismissButton = {
                 TextButton(onClick = { showImportDialog = false }) { Text("Cancel") }

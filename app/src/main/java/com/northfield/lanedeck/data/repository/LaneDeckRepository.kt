@@ -73,15 +73,8 @@ class LaneDeckRepository(
         longTimeSeconds: Double,
         shortDistanceMeters: Double,
         shortTimeSeconds: Double,
-    ): CssTestEntity? {
-        val result = SwimPhysicsEngine.calculateCss(
-            longDistanceMeters = longDistanceMeters,
-            longTimeSeconds = longTimeSeconds,
-            shortDistanceMeters = shortDistanceMeters,
-            shortTimeSeconds = shortTimeSeconds,
-            course = course,
-        ) ?: return null
-
+        result: com.northfield.lanedeck.domain.CssResult,
+    ): CssTestEntity {
         val entity = CssTestEntity(
             id = "css-${System.currentTimeMillis()}",
             stroke = stroke.name,

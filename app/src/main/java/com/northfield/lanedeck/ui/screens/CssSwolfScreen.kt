@@ -41,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.northfield.lanedeck.domain.CssResult
+import com.northfield.lanedeck.domain.CssTestInput
 import com.northfield.lanedeck.domain.PoolCourse
 import com.northfield.lanedeck.domain.SwimPhysicsEngine
 import com.northfield.lanedeck.domain.SwimStroke
@@ -53,7 +54,7 @@ import com.northfield.lanedeck.ui.theme.TabularMetricStyle
 @Composable
 fun CssSwolfScreen(
     state: LaneDeckUiState,
-    onCalculateCss: (SwimStroke, PoolCourse, Double, String, Double, String) -> CssResult?,
+    onCalculateCss: (CssTestInput) -> CssResult?,
     onCalculateSwolf: (SwimStroke, PoolCourse, String, String) -> SwolfResult?,
     onDeleteCss: (String) -> Unit,
     onDeleteSwolf: (String) -> Unit,
@@ -61,13 +62,6 @@ fun CssSwolfScreen(
     modifier: Modifier = Modifier,
 ) {
     var selectedStrokeName by rememberSaveable { mutableStateOf(SwimStroke.FREESTYLE.name) }
-    var t400Input by rememberSaveable { mutableStateOf("6:08") }
-    var t200Input by rememberSaveable { mutableStateOf("2:54") }
-    var strokesInput by rememberSaveable { mutableStateOf("16") }
-    var secondsInput by rememberSaveable { mutableStateOf("21") }
-    var lastCssPreview by rememberSaveable { mutableStateOf<String?>(null) }
-    var lastSwolfPreview by rememberSaveable { mutableStateOf<String?>(null) }
-
     val selectedStroke = SwimStroke.entries.firstOrNull { it.name == selectedStrokeName }
         ?: SwimStroke.FREESTYLE
     val course = state.settings.selectedCourse
@@ -94,11 +88,7 @@ fun CssSwolfScreen(
                 FilterChip(
                     selected = selectedStroke == stroke,
                     onClick = {
-                        if (locked) {
-                            onOpenPro()
-                        } else {
-                            selectedStrokeName = stroke.name
-                        }
+                        if (locked) onOpenPro() else selectedStrokeName = stroke.name
                     },
                     label = { Text(stroke.label) },
                     trailingIcon = if (locked) {
@@ -110,243 +100,256 @@ fun CssSwolfScreen(
             }
         }
 
-        // CSS Calculator Card
-        Card(
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Text(
-                    text = "Critical Swim Speed (400${course.unitLabel} / 200${course.unitLabel})",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    OutlinedTextField(
-                        value = t400Input,
-                        onValueChange = { t400Input = it },
-                        label = { Text("400${course.unitLabel} Time (m:ss)") },
-                        singleLine = true,
-                        modifier = Modifier.weight(1f).testTag("input_t400"),
-                    )
-                    OutlinedTextField(
-                        value = t200Input,
-                        onValueChange = { t200Input = it },
-                        label = { Text("200${course.unitLabel} Time (m:ss)") },
-                        singleLine = true,
-                        modifier = Modifier.weight(1f).testTag("input_t200"),
-                    )
-                }
+        CssCalculatorCard(
+            selectedStroke = selectedStroke,
+            course = course,
+            latestCssPace100 = state.latestCssPace100,
+            onCalculateCss = onCalculateCss,
+        )
 
-                Button(
-                    onClick = {
-                        val longM = course.lengthMeters * (400.0 / 25.0)
-                        val shortM = course.lengthMeters * (200.0 / 25.0)
-                        val dLong = if (course == PoolCourse.SC_25Y) longM else 400.0
-                        val dShort = if (course == PoolCourse.SC_25Y) shortM else 200.0
-                        val res = onCalculateCss(
-                            selectedStroke,
-                            course,
-                            dLong,
-                            t400Input,
-                            dShort,
-                            t200Input,
-                        )
-                        if (res != null) {
-                            lastCssPreview = "${res.formattedPace100} / 100${course.unitLabel} " +
-                                "(${"%.2f".format(res.cssMetersPerSecond)} m/s)"
-                        }
-                    },
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 50.dp)
-                        .testTag("btn_calculate_css"),
-                ) {
-                    Text("Compute & Save CSS Pace")
-                }
+        SwolfCalculatorCard(
+            selectedStroke = selectedStroke,
+            course = course,
+            onCalculateSwolf = onCalculateSwolf,
+        )
 
-                val shownCss = lastCssPreview
-                    ?: "${SwimPhysicsEngine.formatTimeMMSS(state.latestCssPace100)} / 100${course.unitLabel}"
-                Text(
-                    text = "Current CSS: $shownCss",
-                    style = TabularMetricStyle,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.testTag("txt_css_result"),
-                )
-
-                HorizontalDivider()
-                TrainingZone.entries.forEach { zone ->
-                    val pace = (state.latestCssPace100 + zone.offsetSecondsPer100).coerceAtLeast(20)
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Text(zone.label, style = MaterialTheme.typography.bodyMedium)
-                        Text(
-                            text = "${SwimPhysicsEngine.formatTimeMMSS(pace)} / 100${course.unitLabel}",
-                            style = TabularMetricStyle,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
-        }
-
-        // SWOLF Calculator Card
-        Card(
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Text(
-                    text = "SWOLF Stroke Efficiency (${course.shortLabel} length)",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    OutlinedTextField(
-                        value = strokesInput,
-                        onValueChange = { strokesInput = it },
-                        label = { Text("Strokes / length") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        singleLine = true,
-                        modifier = Modifier.weight(1f).testTag("input_swolf_strokes"),
-                    )
-                    OutlinedTextField(
-                        value = secondsInput,
-                        onValueChange = { secondsInput = it },
-                        label = { Text("Seconds / length") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        singleLine = true,
-                        modifier = Modifier.weight(1f).testTag("input_swolf_seconds"),
-                    )
-                }
-                Button(
-                    onClick = {
-                        val res = onCalculateSwolf(selectedStroke, course, strokesInput, secondsInput)
-                        if (res != null) {
-                            lastSwolfPreview = "SWOLF ${res.score} · ${res.rating.label} " +
-                                "(${"%.2f".format(res.velocityMetersPerSecond)} m/s)"
-                        }
-                    },
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 50.dp)
-                        .testTag("btn_calculate_swolf"),
-                ) {
-                    Text("Log SWOLF Score")
-                }
-
-                lastSwolfPreview?.let { preview ->
-                    Text(
-                        text = preview,
-                        style = TabularMetricStyle,
-                        color = MaterialTheme.colorScheme.secondary,
-                        modifier = Modifier.testTag("txt_swolf_result"),
-                    )
-                }
-            }
-        }
-
-        // Pro Multi-Stroke Matrix
-        Card(
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = "Multi-Stroke CSS & SWOLF Matrix",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                )
-                if (!state.billing.isPro) {
-                    Text(
-                        text = "Track Backstroke, Breaststroke, Butterfly & IM longitudinal analytics with LaneDeck Pro.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    OutlinedButton(onClick = onOpenPro, modifier = Modifier.heightIn(min = 48.dp)) {
-                        Text("Unlock Multi-Stroke Matrix")
-                    }
-                } else {
-                    SwimStroke.entries.forEach { stroke ->
-                        val css = state.cssTests.firstOrNull { it.strokeEnum == stroke }
-                        val swolf = state.swolfLogs.firstOrNull { it.strokeEnum == stroke }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            Text(stroke.label, style = MaterialTheme.typography.bodyLarge)
-                            Text(
-                                text = "CSS ${css?.let { SwimPhysicsEngine.formatTimeMMSS(it.paceSecondsPer100) } ?: "--:--"} · " +
-                                    "SWOLF ${swolf?.swolfScore ?: "--"}",
-                                style = TabularMetricStyle,
-                            )
-                        }
-                    }
-                }
-            }
-        }
+        ProStrokeMatrixCard(state = state, onOpenPro = onOpenPro)
 
         if (state.cssTests.isNotEmpty() || state.swolfLogs.isNotEmpty()) {
-            Card(
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Recent Telemetry", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    state.cssTests.take(5).forEach { css ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            Text(
-                                text = "CSS ${css.strokeEnum.code} · " +
-                                    "${SwimPhysicsEngine.formatTimeMMSS(css.paceSecondsPer100)}/100${css.courseEnum.unitLabel}",
-                                style = TabularMetricStyle,
-                            )
-                            IconButton(onClick = { onDeleteCss(css.id) }) {
-                                Icon(Icons.Default.Delete, contentDescription = "Delete CSS record")
-                            }
-                        }
+            RecentTelemetryCard(
+                state = state,
+                onDeleteCss = onDeleteCss,
+                onDeleteSwolf = onDeleteSwolf,
+            )
+        }
+        Spacer(modifier = Modifier.height(12.dp))
+    }
+}
+
+@Composable
+private fun CssCalculatorCard(
+    selectedStroke: SwimStroke,
+    course: PoolCourse,
+    latestCssPace100: Int,
+    onCalculateCss: (CssTestInput) -> CssResult?,
+) {
+    var t400Input by rememberSaveable { mutableStateOf("6:08") }
+    var t200Input by rememberSaveable { mutableStateOf("2:54") }
+    var lastCssPreview by rememberSaveable { mutableStateOf<String?>(null) }
+
+    Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(
+                text = "Critical Swim Speed (400${course.unitLabel} / 200${course.unitLabel})",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(
+                    value = t400Input,
+                    onValueChange = { t400Input = it },
+                    label = { Text("400${course.unitLabel} Time (m:ss)") },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f).testTag("input_t400"),
+                )
+                OutlinedTextField(
+                    value = t200Input,
+                    onValueChange = { t200Input = it },
+                    label = { Text("200${course.unitLabel} Time (m:ss)") },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f).testTag("input_t200"),
+                )
+            }
+            Button(
+                onClick = {
+                    val dLong = if (course == PoolCourse.SC_25Y) course.lengthMeters * 16.0 else 400.0
+                    val dShort = if (course == PoolCourse.SC_25Y) course.lengthMeters * 8.0 else 200.0
+                    val res = onCalculateCss(
+                        CssTestInput(selectedStroke, course, dLong, t400Input, dShort, t200Input),
+                    )
+                    if (res != null) {
+                        val mps = "%.2f".format(res.cssMetersPerSecond)
+                        lastCssPreview = "${res.formattedPace100} / 100${course.unitLabel} ($mps m/s)"
                     }
-                    state.swolfLogs.take(5).forEach { log ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            Text(
-                                text = "SWOLF ${log.swolfScore} (${log.strokesPerLength} str / ${log.secondsPerLength}s)",
-                                style = TabularMetricStyle,
-                            )
-                            IconButton(onClick = { onDeleteSwolf(log.id) }) {
-                                Icon(Icons.Default.Delete, contentDescription = "Delete SWOLF record")
-                            }
-                        }
+                },
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("btn_calculate_css"),
+            ) {
+                Text("Compute & Save CSS Pace")
+            }
+
+            val fallbackCss = "${SwimPhysicsEngine.formatTimeMMSS(latestCssPace100)} / 100${course.unitLabel}"
+            Text(
+                text = "Current CSS: ${lastCssPreview ?: fallbackCss}",
+                style = TabularMetricStyle,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.testTag("txt_css_result"),
+            )
+            HorizontalDivider()
+            TrainingZone.entries.forEach { zone ->
+                val pace = (latestCssPace100 + zone.offsetSecondsPer100).coerceAtLeast(20)
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(zone.label, style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        text = "${SwimPhysicsEngine.formatTimeMMSS(pace)} / 100${course.unitLabel}",
+                        style = TabularMetricStyle,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SwolfCalculatorCard(
+    selectedStroke: SwimStroke,
+    course: PoolCourse,
+    onCalculateSwolf: (SwimStroke, PoolCourse, String, String) -> SwolfResult?,
+) {
+    var strokesInput by rememberSaveable { mutableStateOf("16") }
+    var secondsInput by rememberSaveable { mutableStateOf("21") }
+    var lastSwolfPreview by rememberSaveable { mutableStateOf<String?>(null) }
+
+    Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(
+                text = "SWOLF Stroke Efficiency (${course.shortLabel} length)",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(
+                    value = strokesInput,
+                    onValueChange = { strokesInput = it },
+                    label = { Text("Strokes / length") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
+                    modifier = Modifier.weight(1f).testTag("input_swolf_strokes"),
+                )
+                OutlinedTextField(
+                    value = secondsInput,
+                    onValueChange = { secondsInput = it },
+                    label = { Text("Seconds / length") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
+                    modifier = Modifier.weight(1f).testTag("input_swolf_seconds"),
+                )
+            }
+            Button(
+                onClick = {
+                    val res = onCalculateSwolf(selectedStroke, course, strokesInput, secondsInput)
+                    if (res != null) {
+                        val vel = "%.2f".format(res.velocityMetersPerSecond)
+                        lastSwolfPreview = "SWOLF ${res.score} · ${res.rating.label} ($vel m/s)"
+                    }
+                },
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("btn_calculate_swolf"),
+            ) {
+                Text("Log SWOLF Score")
+            }
+            lastSwolfPreview?.let { preview ->
+                Text(
+                    text = preview,
+                    style = TabularMetricStyle,
+                    color = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.testTag("txt_swolf_result"),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProStrokeMatrixCard(state: LaneDeckUiState, onOpenPro: () -> Unit) {
+    Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = "Multi-Stroke CSS & SWOLF Matrix",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            if (!state.billing.isPro) {
+                Text(
+                    text = "Track Backstroke, Breaststroke, Butterfly & IM longitudinal analytics " +
+                        "with LaneDeck Pro.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                OutlinedButton(onClick = onOpenPro, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text("Unlock Multi-Stroke Matrix")
+                }
+            } else {
+                SwimStroke.entries.forEach { stroke ->
+                    val css = state.cssTests.firstOrNull { it.strokeEnum == stroke }
+                    val swolf = state.swolfLogs.firstOrNull { it.strokeEnum == stroke }
+                    val cssText = css?.let { SwimPhysicsEngine.formatTimeMMSS(it.paceSecondsPer100) } ?: "--:--"
+                    val swolfText = swolf?.swolfScore?.toString() ?: "--"
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(stroke.label, style = MaterialTheme.typography.bodyLarge)
+                        Text(text = "CSS $cssText · SWOLF $swolfText", style = TabularMetricStyle)
                     }
                 }
             }
         }
-        Spacer(modifier = Modifier.height(12.dp))
+    }
+}
+
+@Composable
+private fun RecentTelemetryCard(
+    state: LaneDeckUiState,
+    onDeleteCss: (String) -> Unit,
+    onDeleteSwolf: (String) -> Unit,
+) {
+    Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("Recent Telemetry", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            state.cssTests.take(5).forEach { css ->
+                val formatted = SwimPhysicsEngine.formatTimeMMSS(css.paceSecondsPer100)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        text = "CSS ${css.strokeEnum.code} · $formatted/100${css.courseEnum.unitLabel}",
+                        style = TabularMetricStyle,
+                    )
+                    IconButton(onClick = { onDeleteCss(css.id) }) {
+                        Icon(Icons.Default.Delete, contentDescription = "Delete CSS record")
+                    }
+                }
+            }
+            state.swolfLogs.take(5).forEach { log ->
+                val line = "SWOLF ${log.swolfScore} (${log.strokesPerLength} str / ${log.secondsPerLength}s)"
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(text = line, style = TabularMetricStyle)
+                    IconButton(onClick = { onDeleteSwolf(log.id) }) {
+                        Icon(Icons.Default.Delete, contentDescription = "Delete SWOLF record")
+                    }
+                }
+            }
+        }
     }
 }

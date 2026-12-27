@@ -110,3 +110,21 @@ data class WhiteboardBlockDto(
     val sendOffSeconds: Int = 95,
     val note: String = "",
 )
+
+data class CssTestInput(
+    val stroke: SwimStroke,
+    val course: PoolCourse,
+    val longDistanceMeters: Double,
+    val longTimeRaw: String,
+    val shortDistanceMeters: Double,
+    val shortTimeRaw: String,
+)
+
+data class WorkoutBlockInput(
+    val reps: Int,
+    val distance: Int,
+    val stroke: SwimStroke,
+    val zone: TrainingZone,
+    val restSeconds: Int,
+    val note: String,
+)

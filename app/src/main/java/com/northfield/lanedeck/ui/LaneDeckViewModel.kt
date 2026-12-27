@@ -2,6 +2,7 @@ package com.northfield.lanedeck.ui
 
 import android.app.Activity
 import android.app.Application
+import android.content.Context
 import android.graphics.Bitmap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -16,13 +17,14 @@ import com.northfield.lanedeck.data.local.LaneDeckSettings
 import com.northfield.lanedeck.data.local.SwolfLogEntity
 import com.northfield.lanedeck.data.repository.LaneDeckRepository
 import com.northfield.lanedeck.domain.CssResult
+import com.northfield.lanedeck.domain.CssTestInput
 import com.northfield.lanedeck.domain.PoolCourse
 import com.northfield.lanedeck.domain.SwimPhysicsEngine
 import com.northfield.lanedeck.domain.SwimSetDeck
 import com.northfield.lanedeck.domain.SwimStroke
 import com.northfield.lanedeck.domain.SwolfResult
-import com.northfield.lanedeck.domain.TrainingZone
 import com.northfield.lanedeck.domain.WorkoutBlock
+import com.northfield.lanedeck.domain.WorkoutBlockInput
 import com.northfield.lanedeck.domain.WorkoutPresetType
 import com.northfield.lanedeck.service.PoolsideAudioCues
 import com.northfield.lanedeck.service.SendOffTimerService
@@ -33,7 +35,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -92,21 +93,21 @@ class LaneDeckViewModel(
     private val audioCues: PoolsideAudioCues = PoolsideAudioCues(application),
 ) : AndroidViewModel(application) {
 
-    private val _destination = MutableStateFlow(DeckDestination.DECK)
-    private val _clock = MutableStateFlow(ClockState())
-    private val _transient = MutableStateFlow(TransientUiFlags())
+    private val destinationFlow = MutableStateFlow(DeckDestination.DECK)
+    private val clockFlow = MutableStateFlow(ClockState())
+    private val transientFlow = MutableStateFlow(TransientUiFlags())
 
     private var timerJob: Job? = null
 
     val uiState: StateFlow<LaneDeckUiState> = combine(
-        _destination,
+        destinationFlow,
         repository.settingsFlow,
         repository.decksFlow,
         repository.cssTestsFlow,
         repository.swolfLogsFlow,
-        _clock,
+        clockFlow,
         entitlementRepository.state,
-        _transient,
+        transientFlow,
     ) { values ->
         @Suppress("UNCHECKED_CAST")
         val destination = values[0] as DeckDestination
@@ -176,7 +177,7 @@ class LaneDeckViewModel(
     }
 
     fun navigateTo(destination: DeckDestination) {
-        _destination.value = destination
+        destinationFlow.value = destination
     }
 
     fun onResume() {
@@ -211,7 +212,7 @@ class LaneDeckViewModel(
         val deck = uiState.value.activeDeck ?: return
         if (index !in deck.blocks.indices) return
         val block = deck.blocks[index]
-        _clock.update {
+        clockFlow.update {
             it.copy(
                 activeBlockIndex = index,
                 currentRep = 1,
@@ -222,20 +223,15 @@ class LaneDeckViewModel(
     }
 
     fun toggleClockRunning() {
-        val currentlyRunning = _clock.value.isRunning
-        if (currentlyRunning) {
-            pauseClock()
-        } else {
-            startClock()
-        }
+        if (clockFlow.value.isRunning) pauseClock() else startClock()
     }
 
     fun startClock() {
-        if (_clock.value.isRunning) return
+        if (clockFlow.value.isRunning) return
         val deck = uiState.value.activeDeck
-        val block = deck?.blocks?.getOrNull(_clock.value.activeBlockIndex)
-        val initialSendOff = block?.sendOffSeconds ?: _clock.value.sendOffSeconds
-        _clock.update {
+        val block = deck?.blocks?.getOrNull(clockFlow.value.activeBlockIndex)
+        val initialSendOff = block?.sendOffSeconds ?: clockFlow.value.sendOffSeconds
+        clockFlow.update {
             it.copy(
                 isRunning = true,
                 sendOffSeconds = initialSendOff,
@@ -245,7 +241,7 @@ class LaneDeckViewModel(
         updateForegroundTimerNotification()
         timerJob?.cancel()
         timerJob = viewModelScope.launch {
-            while (_clock.value.isRunning) {
+            while (clockFlow.value.isRunning) {
                 delay(1000L)
                 onClockSecondTick()
             }
@@ -255,16 +251,16 @@ class LaneDeckViewModel(
     fun pauseClock() {
         timerJob?.cancel()
         timerJob = null
-        _clock.update { it.copy(isRunning = false) }
+        clockFlow.update { it.copy(isRunning = false) }
         SendOffTimerService.stop(getApplication())
     }
 
     fun resetCurrentCard() {
         pauseClock()
         val deck = uiState.value.activeDeck
-        val block = deck?.blocks?.getOrNull(_clock.value.activeBlockIndex)
+        val block = deck?.blocks?.getOrNull(clockFlow.value.activeBlockIndex)
         val sendOff = block?.sendOffSeconds ?: 95
-        _clock.update {
+        clockFlow.update {
             it.copy(
                 currentRep = 1,
                 sendOffSeconds = sendOff,
@@ -275,50 +271,50 @@ class LaneDeckViewModel(
     }
 
     fun advanceRepOrCard() {
-        val deck = uiState.value.activeDeck ?: return
-        if (deck.blocks.isEmpty()) return
-        val current = _clock.value
-        val block = deck.blocks.getOrNull(current.activeBlockIndex) ?: return
-        if (current.currentRep < block.reps) {
-            _clock.update {
-                it.copy(
-                    currentRep = it.currentRep + 1,
-                    remainingSeconds = block.sendOffSeconds,
-                    sendOffSeconds = block.sendOffSeconds,
-                    completedRepsTotal = it.completedRepsTotal + 1,
-                )
+        val deck = uiState.value.activeDeck
+        val blocks = deck?.blocks.orEmpty()
+        val current = clockFlow.value
+        val block = blocks.getOrNull(current.activeBlockIndex)
+        if (block != null) {
+            if (current.currentRep < block.reps) {
+                clockFlow.update {
+                    it.copy(
+                        currentRep = it.currentRep + 1,
+                        remainingSeconds = block.sendOffSeconds,
+                        sendOffSeconds = block.sendOffSeconds,
+                        completedRepsTotal = it.completedRepsTotal + 1,
+                    )
+                }
+            } else {
+                val nextIdx = (current.activeBlockIndex + 1) % blocks.size
+                val nextBlock = blocks[nextIdx]
+                clockFlow.update {
+                    it.copy(
+                        activeBlockIndex = nextIdx,
+                        currentRep = 1,
+                        remainingSeconds = nextBlock.sendOffSeconds,
+                        sendOffSeconds = nextBlock.sendOffSeconds,
+                        completedRepsTotal = it.completedRepsTotal + 1,
+                    )
+                }
             }
-        } else {
-            val nextIdx = (current.activeBlockIndex + 1) % deck.blocks.size
-            val nextBlock = deck.blocks[nextIdx]
-            _clock.update {
-                it.copy(
-                    activeBlockIndex = nextIdx,
-                    currentRep = 1,
-                    remainingSeconds = nextBlock.sendOffSeconds,
-                    sendOffSeconds = nextBlock.sendOffSeconds,
-                    completedRepsTotal = it.completedRepsTotal + 1,
-                )
+            if (clockFlow.value.isRunning) {
+                updateForegroundTimerNotification()
             }
-        }
-        if (_clock.value.isRunning) {
-            updateForegroundTimerNotification()
         }
     }
 
     private fun onClockSecondTick() {
         val audioOn = uiState.value.settings.audioCueEnabled
-        val nextRemaining = _clock.value.remainingSeconds - 1
+        val nextRemaining = clockFlow.value.remainingSeconds - 1
         if (nextRemaining in 1..3 && audioOn) {
             audioCues.playCountdownTick()
         }
         if (nextRemaining <= 0) {
-            if (audioOn) {
-                audioCues.playSendOffGo()
-            }
+            if (audioOn) audioCues.playSendOffGo()
             advanceRepOrCard()
         } else {
-            _clock.update { it.copy(remainingSeconds = nextRemaining) }
+            clockFlow.update { it.copy(remainingSeconds = nextRemaining) }
             updateForegroundTimerNotification()
         }
     }
@@ -326,38 +322,52 @@ class LaneDeckViewModel(
     private fun updateForegroundTimerNotification() {
         val state = uiState.value
         val deckTitle = state.activeDeck?.title ?: "LaneDeck Pace Clock"
-        val block = state.activeDeck?.blocks?.getOrNull(_clock.value.activeBlockIndex)
+        val block = state.activeDeck?.blocks?.getOrNull(clockFlow.value.activeBlockIndex)
         val status = if (block != null) {
-            val formatted = SwimPhysicsEngine.formatTimeMMSS(_clock.value.remainingSeconds)
-            "Rep ${_clock.value.currentRep}/${block.reps} · ${block.distancePerRep}${state.settings.selectedCourse.unitLabel} · $formatted"
+            val formatted = SwimPhysicsEngine.formatTimeMMSS(clockFlow.value.remainingSeconds)
+            val rep = clockFlow.value.currentRep
+            val unit = state.settings.selectedCourse.unitLabel
+            "Rep $rep/${block.reps} · ${block.distancePerRep}$unit · $formatted"
         } else {
-            SwimPhysicsEngine.formatTimeMMSS(_clock.value.remainingSeconds)
+            SwimPhysicsEngine.formatTimeMMSS(clockFlow.value.remainingSeconds)
         }
         SendOffTimerService.startOrUpdate(getApplication(), deckTitle, status)
     }
 
-    fun calculateAndSaveCss(
-        stroke: SwimStroke,
-        course: PoolCourse,
-        longDist: Double,
-        longTimeRaw: String,
-        shortDist: Double,
-        shortTimeRaw: String,
-    ): CssResult? {
-        val tLong = SwimPhysicsEngine.parseTimeToSeconds(longTimeRaw)?.toDouble()
-        val tShort = SwimPhysicsEngine.parseTimeToSeconds(shortTimeRaw)?.toDouble()
-        if (tLong == null || tShort == null) {
-            showMessage("Enter valid times like 6:12 and 2:54.")
-            return null
+    fun calculateAndSaveCss(input: CssTestInput): CssResult? {
+        val tLong = SwimPhysicsEngine.parseTimeToSeconds(input.longTimeRaw)?.toDouble()
+        val tShort = SwimPhysicsEngine.parseTimeToSeconds(input.shortTimeRaw)?.toDouble()
+        val result = if (tLong != null && tShort != null) {
+            SwimPhysicsEngine.calculateCss(
+                longDistanceMeters = input.longDistanceMeters,
+                longTimeSeconds = tLong,
+                shortDistanceMeters = input.shortDistanceMeters,
+                shortTimeSeconds = tShort,
+                course = input.course,
+            )
+        } else {
+            null
         }
-        val result = SwimPhysicsEngine.calculateCss(longDist, tLong, shortDist, tShort, course)
-        if (result == null) {
-            showMessage("Long time must be slower than short time.")
-            return null
-        }
-        viewModelScope.launch {
-            repository.recordCssTest(stroke, course, longDist, tLong, shortDist, tShort)
-            showMessage("Saved CSS ${result.formattedPace100}/100${course.unitLabel}")
+        if (result != null && tLong != null && tShort != null) {
+            viewModelScope.launch {
+                repository.recordCssTest(
+                    stroke = input.stroke,
+                    course = input.course,
+                    longDistanceMeters = input.longDistanceMeters,
+                    longTimeSeconds = tLong,
+                    shortDistanceMeters = input.shortDistanceMeters,
+                    shortTimeSeconds = tShort,
+                    result = result,
+                )
+                showMessage("Saved CSS ${result.formattedPace100}/100${input.course.unitLabel}")
+            }
+        } else {
+            val msg = if (tLong == null || tShort == null) {
+                "Enter valid times like 6:12 and 2:54."
+            } else {
+                "Long time must be slower than short time."
+            }
+            showMessage(msg)
         }
         return result
     }
@@ -368,16 +378,20 @@ class LaneDeckViewModel(
         strokesRaw: String,
         secondsRaw: String,
     ): SwolfResult? {
-        val strokes = strokesRaw.trim().toIntOrNull()
-        val seconds = secondsRaw.trim().toIntOrNull()
-        if (strokes == null || seconds == null || strokes <= 0 || seconds <= 0) {
-            showMessage("Enter positive strokes and seconds per length.")
-            return null
+        val strokes = strokesRaw.trim().toIntOrNull()?.takeIf { it > 0 }
+        val seconds = secondsRaw.trim().toIntOrNull()?.takeIf { it > 0 }
+        val result = if (strokes != null && seconds != null) {
+            SwimPhysicsEngine.calculateSwolf(strokes, seconds, course)
+        } else {
+            null
         }
-        val result = SwimPhysicsEngine.calculateSwolf(strokes, seconds, course) ?: return null
-        viewModelScope.launch {
-            repository.recordSwolfLog(stroke, course, strokes, seconds)
-            showMessage("Saved SWOLF ${result.score} (${result.rating.label})")
+        if (result != null && strokes != null && seconds != null) {
+            viewModelScope.launch {
+                repository.recordSwolfLog(stroke, course, strokes, seconds)
+                showMessage("Saved SWOLF ${result.score} (${result.rating.label})")
+            }
+        } else {
+            showMessage("Enter positive strokes and seconds per length.")
         }
         return result
     }
@@ -400,41 +414,35 @@ class LaneDeckViewModel(
         )
         viewModelScope.launch {
             repository.saveDeck(deck, setAsActive = true)
-            _clock.value = ClockState(
+            val firstSendOff = deck.blocks.firstOrNull()?.sendOffSeconds ?: 95
+            clockFlow.value = ClockState(
                 activeBlockIndex = 0,
                 currentRep = 1,
-                remainingSeconds = deck.blocks.firstOrNull()?.sendOffSeconds ?: 95,
-                sendOffSeconds = deck.blocks.firstOrNull()?.sendOffSeconds ?: 95,
+                remainingSeconds = firstSendOff,
+                sendOffSeconds = firstSendOff,
                 isRunning = false,
             )
             showMessage("Loaded ${deck.title} onto Poolside Deck.")
         }
     }
 
-    fun addBlockToActiveDeck(
-        reps: Int,
-        distance: Int,
-        stroke: SwimStroke,
-        zone: TrainingZone,
-        restSeconds: Int,
-        note: String,
-    ) {
+    fun addBlockToActiveDeck(input: WorkoutBlockInput) {
         val active = uiState.value.activeDeck ?: return
         val sendOff = SwimPhysicsEngine.computeSendOffSeconds(
             cssPacePer100Seconds = uiState.value.latestCssPace100,
-            repDistance = distance,
-            zone = zone,
-            extraRestSeconds = restSeconds,
+            repDistance = input.distance,
+            zone = input.zone,
+            extraRestSeconds = input.restSeconds,
         )
         val newBlock = WorkoutBlock(
             id = "blk-${System.currentTimeMillis()}",
-            reps = reps.coerceIn(1, 50),
-            distancePerRep = distance.coerceIn(25, 2000),
-            stroke = stroke,
-            zone = zone,
+            reps = input.reps.coerceIn(1, 50),
+            distancePerRep = input.distance.coerceIn(25, 2000),
+            stroke = input.stroke,
+            zone = input.zone,
             sendOffSeconds = sendOff,
-            restSeconds = restSeconds.coerceIn(0, 120),
-            note = note.ifBlank { "${zone.label} interval" },
+            restSeconds = input.restSeconds.coerceIn(0, 120),
+            note = input.note.ifBlank { "${input.zone.label} interval" },
         )
         val updated = active.copy(blocks = active.blocks + newBlock)
         viewModelScope.launch {
@@ -469,7 +477,7 @@ class LaneDeckViewModel(
             return
         }
         viewModelScope.launch {
-            _transient.update { it.copy(isScanningWhiteboard = true) }
+            transientFlow.update { it.copy(isScanningWhiteboard = true) }
             val result: WhiteboardScanResult = whiteboardScanner.parseWhiteboard(
                 notesText = notesText,
                 bitmap = bitmap,
@@ -477,7 +485,7 @@ class LaneDeckViewModel(
                 cssPacePer100 = uiState.value.latestCssPace100,
             )
             repository.saveDeck(result.deck, setAsActive = true)
-            _transient.update {
+            transientFlow.update {
                 it.copy(
                     isScanningWhiteboard = false,
                     lastWhiteboardSource = result.sourceLabel,
@@ -494,12 +502,12 @@ class LaneDeckViewModel(
             cssPaceSec = uiState.value.cssTests.firstOrNull()?.paceSecondsPer100,
             latestSwolf = uiState.value.swolfLogs.firstOrNull()?.swolfScore,
         )
-        _transient.update { it.copy(exportedCsvText = csv, snackbarMessage = "CSV export ready.") }
+        transientFlow.update { it.copy(exportedCsvText = csv, snackbarMessage = "CSV export ready.") }
     }
 
     fun prepareJsonExport() {
         val active = uiState.value.activeDeck ?: return
-        _transient.update {
+        transientFlow.update {
             it.copy(exportedJsonText = repository.exportJson(active), snackbarMessage = "JSON backup ready.")
         }
     }
@@ -526,7 +534,7 @@ class LaneDeckViewModel(
         val latestSwolf = uiState.value.swolfLogs.firstOrNull()?.swolfScore
         repository.exportKickboardPdf(active, cssFormatted, latestSwolf)
             .onSuccess { file ->
-                _transient.update {
+                transientFlow.update {
                     it.copy(
                         exportedPdfFile = file,
                         snackbarMessage = "Generated PDF sheet: ${file.name}",
@@ -539,7 +547,7 @@ class LaneDeckViewModel(
     }
 
     fun clearExportDialogs() {
-        _transient.update {
+        transientFlow.update {
             it.copy(exportedCsvText = null, exportedJsonText = null, exportedPdfFile = null)
         }
     }
@@ -552,11 +560,11 @@ class LaneDeckViewModel(
         entitlementRepository.restorePurchases()
     }
 
-    fun signInWithGoogle(activityContext: android.content.Context) {
+    fun signInWithGoogle(activityContext: Context) {
         viewModelScope.launch {
             cloudSyncService.signInWithGoogle(activityContext)
                 .onSuccess { user ->
-                    _transient.update {
+                    transientFlow.update {
                         it.copy(
                             cloudUser = user,
                             snackbarMessage = "Signed in as ${user.email ?: user.uid}.",
@@ -572,7 +580,7 @@ class LaneDeckViewModel(
     fun signOutCloud() {
         viewModelScope.launch {
             cloudSyncService.signOut()
-            _transient.update { it.copy(cloudUser = null, snackbarMessage = "Signed out of cloud sync.") }
+            transientFlow.update { it.copy(cloudUser = null, snackbarMessage = "Signed out of cloud sync.") }
         }
     }
 
@@ -582,19 +590,16 @@ class LaneDeckViewModel(
             return
         }
         viewModelScope.launch {
-            _transient.update { it.copy(isSyncingCloud = true) }
+            transientFlow.update { it.copy(isSyncingCloud = true) }
             val (decks, css, swolf) = repository.getSnapshotForSync()
             cloudSyncService.backupToCloud(decks, css, swolf)
                 .onSuccess {
-                    _transient.update {
-                        it.copy(
-                            isSyncingCloud = false,
-                            snackbarMessage = "Synced ${decks.size} decks & ${css.size + swolf.size} logs to Firestore.",
-                        )
-                    }
+                    val totalLogs = css.size + swolf.size
+                    val msg = "Synced ${decks.size} decks & $totalLogs logs to Firestore."
+                    transientFlow.update { it.copy(isSyncingCloud = false, snackbarMessage = msg) }
                 }
                 .onFailure { err ->
-                    _transient.update {
+                    transientFlow.update {
                         it.copy(
                             isSyncingCloud = false,
                             snackbarMessage = err.message ?: "Cloud sync failed.",
@@ -606,11 +611,11 @@ class LaneDeckViewModel(
 
     fun clearMessage() {
         entitlementRepository.clearStatusMessage()
-        _transient.update { it.copy(snackbarMessage = null) }
+        transientFlow.update { it.copy(snackbarMessage = null) }
     }
 
     private fun showMessage(message: String) {
-        _transient.update { it.copy(snackbarMessage = message) }
+        transientFlow.update { it.copy(snackbarMessage = message) }
     }
 
     override fun onCleared() {

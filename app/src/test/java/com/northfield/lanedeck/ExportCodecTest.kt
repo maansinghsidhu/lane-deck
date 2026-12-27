@@ -71,7 +71,9 @@ class ExportCodecTest {
         val oversized = "{ \"title\": \"${"A".repeat(135 * 1024)}\" }"
         assertTrue(ExportCodec.importDeckJson(oversized).isFailure)
 
-        val emptyBlocks = """{"id":"1","title":"Empty","presetType":"CUSTOM","course":"SC_25M","blocks":[],"createdAtEpochMs":1,"isActive":true}"""
+        val emptyBlocks = """
+            {"id":"1","title":"Empty","presetType":"CUSTOM","course":"SC_25M","blocks":[],"createdAtEpochMs":1,"isActive":true}
+        """.trimIndent()
         val res = ExportCodec.importDeckJson(emptyBlocks)
         assertFalse(res.isSuccess)
     }

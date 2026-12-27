@@ -192,11 +192,8 @@ class PlayBillingEntitlementRepository(
     override fun launchPurchase(activity: Activity, plan: ProPlan) {
         val details = productDetailsById[plan.productId]
         if (!billingClient.isReady || details == null) {
-            _state.update {
-                it.copy(
-                    statusMessage = "Google Play Billing is unavailable on this device. Connect to Play Store to subscribe.",
-                )
-            }
+            val msg = "Google Play Billing is unavailable on this device. Connect to Play Store to subscribe."
+            _state.update { it.copy(statusMessage = msg) }
             return
         }
         val productParamsBuilder = BillingFlowParams.ProductDetailsParams.newBuilder()

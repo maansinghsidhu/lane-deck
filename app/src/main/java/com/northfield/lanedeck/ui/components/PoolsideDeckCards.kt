@@ -62,91 +62,102 @@ fun PoolsideDeckCards(
         }
     }
 
-    Column(modifier = modifier.fillMaxWidth()) {
-        HorizontalPager(
-            state = pagerState,
-            contentPadding = PaddingValues(horizontal = 4.dp),
-            pageSpacing = 12.dp,
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("poolside_card_pager"),
-        ) { page ->
-            val block = blocks[page]
-            val isCurrent = page == activeIndex
-            val borderColor = if (isCurrent) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
-            }
-            Card(
-                shape = RoundedCornerShape(22.dp),
-                border = BorderStroke(if (isCurrent) 2.dp else 1.dp, borderColor),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("deck_card_$page"),
+    HorizontalPager(
+        state = pagerState,
+        contentPadding = PaddingValues(horizontal = 4.dp),
+        pageSpacing = 12.dp,
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("poolside_card_pager"),
+    ) { page ->
+        DeckBlockCard(
+            block = blocks[page],
+            page = page,
+            totalBlocks = blocks.size,
+            course = course,
+            isCurrent = page == activeIndex,
+            currentRep = currentRep,
+        )
+    }
+}
+
+@Composable
+private fun DeckBlockCard(
+    block: WorkoutBlock,
+    page: Int,
+    totalBlocks: Int,
+    course: PoolCourse,
+    isCurrent: Boolean,
+    currentRep: Int,
+) {
+    val borderColor = if (isCurrent) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
+    }
+    Card(
+        shape = RoundedCornerShape(22.dp),
+        border = BorderStroke(if (isCurrent) 2.dp else 1.dp, borderColor),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        modifier = Modifier.fillMaxWidth().testTag("deck_card_$page"),
+    ) {
+        Column(modifier = Modifier.padding(18.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(modifier = Modifier.padding(18.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Surface(
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            shape = RoundedCornerShape(10.dp),
-                        ) {
-                            Text(
-                                text = "CARD ${page + 1}/${blocks.size} · ${block.zone.label.uppercase()}",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                            )
-                        }
-                        Text(
-                            text = if (isCurrent) "REP $currentRep/${block.reps}" else "${block.reps} REPS",
-                            style = TabularMetricStyle,
-                            color = MaterialTheme.colorScheme.secondary,
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(10.dp))
+                Surface(
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    shape = RoundedCornerShape(10.dp),
+                ) {
                     Text(
-                        text = "${block.reps} × ${block.distancePerRep}${course.unitLabel} ${block.stroke.label}",
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
+                        text = "CARD ${page + 1}/$totalBlocks · ${block.zone.label.uppercase()}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                     )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Text(
-                            text = "Send-off ${SwimPhysicsEngine.formatTimeMMSS(block.sendOffSeconds)}",
-                            style = TabularMetricStyle,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                        Text(
-                            text = "Rest ~${block.restSeconds}s",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    if (block.note.isNotBlank()) {
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = block.note,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
                 }
+                Text(
+                    text = if (isCurrent) "REP $currentRep/${block.reps}" else "${block.reps} REPS",
+                    style = TabularMetricStyle,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+            }
+            Spacer(modifier = Modifier.height(10.dp))
+            Text(
+                text = "${block.reps} × ${block.distancePerRep}${course.unitLabel} ${block.stroke.label}",
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = "Send-off ${SwimPhysicsEngine.formatTimeMMSS(block.sendOffSeconds)}",
+                    style = TabularMetricStyle,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Text(
+                    text = "Rest ~${block.restSeconds}s",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (block.note.isNotBlank()) {
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = block.note,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }

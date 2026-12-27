@@ -99,12 +99,24 @@ class WhiteboardScannerService(context: Context) {
             .trim()
         val start = cleaned.indexOf('{')
         val end = cleaned.lastIndexOf('}')
-        if (start < 0 || end <= start) return null
-        val jsonSlice = cleaned.substring(start, end + 1)
-        val dto = runCatching { json.decodeFromString<WhiteboardImportPayload>(jsonSlice) }
-            .getOrNull() ?: return null
-        if (dto.blocks.isEmpty()) return null
+        val dto = if (start >= 0 && end > start) {
+            val jsonSlice = cleaned.substring(start, end + 1)
+            runCatching { json.decodeFromString<WhiteboardImportPayload>(jsonSlice) }.getOrNull()
+        } else {
+            null
+        }
+        return if (dto == null || dto.blocks.isEmpty()) {
+            null
+        } else {
+            mapDtoToDeck(dto, fallbackCourse, cssPacePer100)
+        }
+    }
 
+    private fun mapDtoToDeck(
+        dto: WhiteboardImportPayload,
+        fallbackCourse: PoolCourse,
+        cssPacePer100: Int,
+    ): SwimSetDeck {
         val course = PoolCourse.entries.firstOrNull { it.name == dto.course } ?: fallbackCourse
         val now = System.currentTimeMillis()
         val blocks = dto.blocks.take(48).mapIndexed { index, b ->
@@ -215,6 +227,7 @@ class WhiteboardScannerService(context: Context) {
 
     companion object {
         const val DEFAULT_SAMPLE_WHITEBOARD =
-            "4x100 Free Aerobic @ 1:40\n6x100 Free CSS Threshold @ 1:35\n4x50 Fly Sprint @ 1:05\n2x100 Back Easy Recovery @ 2:00"
+            "4x100 Free Aerobic @ 1:40\n6x100 Free CSS Threshold @ 1:35\n" +
+                "4x50 Fly Sprint @ 1:05\n2x100 Back Easy Recovery @ 2:00"
     }
 }

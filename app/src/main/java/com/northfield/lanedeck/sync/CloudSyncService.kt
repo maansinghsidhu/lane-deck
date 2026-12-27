@@ -41,54 +41,56 @@ class CloudSyncService(
     fun currentUser(): CloudUserSummary? {
         if (!isFirebaseConfigured()) return null
         return runCatching {
-            val auth = tenantAuth()
-            val user = auth.currentUser ?: return null
-            CloudUserSummary(
-                uid = user.uid,
-                email = user.email,
-                displayName = user.displayName,
-            )
+            tenantAuth().currentUser?.let { user ->
+                CloudUserSummary(
+                    uid = user.uid,
+                    email = user.email,
+                    displayName = user.displayName,
+                )
+            }
         }.getOrNull()
     }
 
     suspend fun signInWithGoogle(activityContext: Context): Result<CloudUserSummary> {
-        if (!isFirebaseConfigured()) {
-            return Result.failure(
+        val webClientIdRes = if (isFirebaseConfigured()) {
+            appContext.resources.getIdentifier(
+                "default_web_client_id",
+                "string",
+                appContext.packageName,
+            )
+        } else {
+            0
+        }
+        return when {
+            !isFirebaseConfigured() -> Result.failure(
                 IllegalStateException("Cloud sync is unavailable in offline preview builds without Firebase config."),
             )
-        }
-        val webClientIdRes = appContext.resources.getIdentifier(
-            "default_web_client_id",
-            "string",
-            appContext.packageName,
-        )
-        if (webClientIdRes == 0) {
-            return Result.failure(
+            webClientIdRes == 0 -> Result.failure(
                 IllegalStateException("Google Sign-In OAuth client ID is not configured yet for this app."),
             )
-        }
-        val serverClientId = appContext.getString(webClientIdRes)
-        return runCatching {
-            val googleIdOption = GetGoogleIdOption.Builder()
-                .setFilterByAuthorizedAccounts(false)
-                .setServerClientId(serverClientId)
-                .setAutoSelectEnabled(false)
-                .build()
-            val request = GetCredentialRequest.Builder()
-                .addCredentialOption(googleIdOption)
-                .build()
-            val credentialManager = CredentialManager.create(activityContext)
-            val result = credentialManager.getCredential(activityContext, request)
-            val googleIdToken = GoogleIdTokenCredential.createFrom(result.credential.data)
-            val firebaseCred = GoogleAuthProvider.getCredential(googleIdToken.idToken, null)
-            val authResult = tenantAuth().signInWithCredential(firebaseCred).await()
-            val user = authResult.user
-                ?: error("Firebase Auth returned null user after credential sign-in.")
-            CloudUserSummary(
-                uid = user.uid,
-                email = user.email,
-                displayName = user.displayName,
-            )
+            else -> runCatching {
+                val serverClientId = appContext.getString(webClientIdRes)
+                val googleIdOption = GetGoogleIdOption.Builder()
+                    .setFilterByAuthorizedAccounts(false)
+                    .setServerClientId(serverClientId)
+                    .setAutoSelectEnabled(false)
+                    .build()
+                val request = GetCredentialRequest.Builder()
+                    .addCredentialOption(googleIdOption)
+                    .build()
+                val credentialManager = CredentialManager.create(activityContext)
+                val result = credentialManager.getCredential(activityContext, request)
+                val googleIdToken = GoogleIdTokenCredential.createFrom(result.credential.data)
+                val firebaseCred = GoogleAuthProvider.getCredential(googleIdToken.idToken, null)
+                val authResult = tenantAuth().signInWithCredential(firebaseCred).await()
+                val user = authResult.user
+                    ?: error("Firebase Auth returned null user after credential sign-in.")
+                CloudUserSummary(
+                    uid = user.uid,
+                    email = user.email,
+                    displayName = user.displayName,
+                )
+            }
         }
     }
 
@@ -198,7 +200,7 @@ class CloudSyncService(
     }
 
     private fun tenantAuth(): FirebaseAuth =
-        FirebaseAuth.getInstance().apply { tenantId = BuildConfig.FIREBASE_TENANT_ID }
+        FirebaseAuth.getInstance().apply { setTenantId(BuildConfig.FIREBASE_TENANT_ID) }
 
     private fun namedFirestore(): FirebaseFirestore =
         FirebaseFirestore.getInstance(FirebaseApp.getInstance(), BuildConfig.FIRESTORE_DATABASE_ID)

@@ -11,25 +11,28 @@ object SwimPhysicsEngine {
         shortTimeSeconds: Double,
         course: PoolCourse,
     ): CssResult? {
-        if (longDistanceMeters <= shortDistanceMeters) return null
-        if (longTimeSeconds <= shortTimeSeconds) return null
-        if (shortTimeSeconds <= 0.0 || longTimeSeconds <= 0.0) return null
-
-        val distanceDelta = longDistanceMeters - shortDistanceMeters
-        val timeDelta = longTimeSeconds - shortTimeSeconds
-        val cssMps = distanceDelta / timeDelta
-        if (!cssMps.isFinite() || cssMps <= 0.0) return null
-
-        val pace100 = (course.referenceDistance / cssMps).roundToInt().coerceIn(25, 600)
-        val zonePaces = TrainingZone.entries.associateWith { zone ->
-            (pace100 + zone.offsetSecondsPer100).coerceAtLeast(20)
+        val validInputs = longDistanceMeters > shortDistanceMeters &&
+            longTimeSeconds > shortTimeSeconds &&
+            shortTimeSeconds > 0.0
+        val cssMps = if (validInputs) {
+            (longDistanceMeters - shortDistanceMeters) / (longTimeSeconds - shortTimeSeconds)
+        } else {
+            Double.NaN
         }
-        return CssResult(
-            cssMetersPerSecond = cssMps,
-            paceSecondsPer100 = pace100,
-            formattedPace100 = formatTimeMMSS(pace100),
-            zonePaces = zonePaces,
-        )
+        return if (!cssMps.isFinite() || cssMps <= 0.0) {
+            null
+        } else {
+            val pace100 = (course.referenceDistance / cssMps).roundToInt().coerceIn(25, 600)
+            val zonePaces = TrainingZone.entries.associateWith { zone ->
+                (pace100 + zone.offsetSecondsPer100).coerceAtLeast(20)
+            }
+            CssResult(
+                cssMetersPerSecond = cssMps,
+                paceSecondsPer100 = pace100,
+                formattedPace100 = formatTimeMMSS(pace100),
+                zonePaces = zonePaces,
+            )
+        }
     }
 
     fun calculateSwolf(
@@ -189,18 +192,20 @@ object SwimPhysicsEngine {
 
     fun parseTimeToSeconds(raw: String): Int? {
         val trimmed = raw.trim()
-        if (trimmed.isEmpty()) return null
-        if (':' in trimmed) {
-            val parts = trimmed.split(':')
-            if (parts.size != 2) return null
-            val mins = parts[0].toIntOrNull() ?: return null
-            val secsDouble = parts[1].toDoubleOrNull() ?: return null
-            if (mins < 0 || secsDouble < 0.0 || secsDouble >= 60.0) return null
-            val total = mins * 60 + secsDouble.roundToInt()
-            return total.takeIf { it > 0 }
+        val parsed = when {
+            trimmed.isEmpty() -> null
+            ':' in trimmed -> {
+                val parts = trimmed.split(':')
+                val mins = parts.getOrNull(0)?.toIntOrNull()
+                val secsDouble = parts.getOrNull(1)?.toDoubleOrNull()
+                if (parts.size == 2 && mins != null && secsDouble != null && mins >= 0 && secsDouble in 0.0..59.99) {
+                    mins * 60 + secsDouble.roundToInt()
+                } else {
+                    null
+                }
+            }
+            else -> trimmed.toDoubleOrNull()?.roundToInt()
         }
-        val numeric = trimmed.toDoubleOrNull() ?: return null
-        val rounded = numeric.roundToInt()
-        return rounded.takeIf { it > 0 }
+        return parsed?.takeIf { it > 0 }
     }
 }

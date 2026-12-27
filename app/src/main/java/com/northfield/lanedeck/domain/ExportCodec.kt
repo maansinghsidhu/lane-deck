@@ -43,7 +43,9 @@ object ExportCodec {
         latestSwolfScore: Int?,
     ): String {
         val sb = StringBuilder()
-        sb.appendLine("Deck,Course,BlockOrder,Reps,Distance,Stroke,Zone,SendOffSec,RestSec,Notes,CssPaceSec,LatestSwolf")
+        sb.appendLine(
+            "Deck,Course,BlockOrder,Reps,Distance,Stroke,Zone,SendOffSec,RestSec,Notes,CssPaceSec,LatestSwolf",
+        )
         deck.blocks.forEachIndexed { index, block ->
             val row = listOf(
                 deck.title,
