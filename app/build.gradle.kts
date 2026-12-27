@@ -141,6 +141,7 @@ spotless {
             mapOf(
                 "ktlint_standard_function-naming" to "disabled",
                 "ktlint_standard_filename" to "disabled",
+                "max_line_length" to "120",
             ),
         )
     }
