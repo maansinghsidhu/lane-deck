@@ -31,10 +31,13 @@ appId: com.northfield.lanedeck
     id: "txt_whiteboard_source"
 - scrollUntilVisible:
     element:
-      id: "btn_export_csv"
+      id: "btn_export_pdf"
     direction: DOWN
 - tapOn:
     id: "btn_export_csv"
+- extendedWaitUntil:
+    visible: "Export Ready"
+    timeout: 5000
 - assertVisible: "Export Ready"
 - tapOn: "Done"
 - takeScreenshot: "03-whiteboard-ai-import-pro"
