@@ -57,6 +57,7 @@ class LaneDeckUiTest {
 
         // Enable Debug Pro Preview and verify Whiteboard AI import & CSV export
         composeRule.onNodeWithTag("nav_pro").performScrollTo().performClick()
+        composeRule.onNodeWithTag("btn_google_signin").performScrollTo()
         composeRule.onNodeWithTag("switch_debug_pro_preview").performScrollTo().performClick()
         composeRule.onNodeWithTag("txt_pro_header").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("txt_pro_header").assertTextContains("LaneDeck Pro Active")

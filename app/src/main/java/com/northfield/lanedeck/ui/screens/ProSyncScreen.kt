@@ -147,7 +147,7 @@ fun ProSyncScreen(
             },
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(72.dp))
     }
 }
 
