@@ -11,8 +11,12 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
+import com.northfield.lanedeck.data.local.LaneDeckPreferences
 import com.northfield.lanedeck.ui.LaneDeckApp
 import com.northfield.lanedeck.ui.LaneDeckViewModel
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -23,6 +27,18 @@ class LaneDeckUiTest {
 
     @get:Rule
     val composeRule = createComposeRule()
+
+    @Before
+    fun resetPrefsBefore() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        runBlocking { LaneDeckPreferences(app).setDebugProPreview(false) }
+    }
+
+    @After
+    fun resetPrefsAfter() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        runBlocking { LaneDeckPreferences(app).setDebugProPreview(false) }
+    }
 
     @Test
     fun endToEndDeckCssSwolfAndProPreviewFlow() {

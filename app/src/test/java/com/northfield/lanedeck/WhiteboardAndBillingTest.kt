@@ -54,13 +54,13 @@ class WhiteboardAndBillingTest {
     fun `billing repository starts free and supports debug pro preview safely`() = runTest {
         val app = ApplicationProvider.getApplicationContext<Application>()
         val prefs = LaneDeckPreferences(app)
+        prefs.setDebugProPreview(false)
         val repo = PlayBillingEntitlementRepository(app, prefs)
         repo.initialize()
         assertEquals(AppTier.FREE, repo.state.value.tier)
 
         repo.restorePurchases()
         repo.setDebugProPreview(true)
-        // Allow coroutine in Main.immediate to complete
         assertTrue(repo.state.value.isPro)
         repo.setDebugProPreview(false)
         assertFalse(repo.state.value.isPro)
