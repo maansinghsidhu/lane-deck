@@ -34,11 +34,9 @@ class CloudSyncService(
     private val appContext = context.applicationContext
     private val json = Json { ignoreUnknownKeys = true }
 
-    fun isFirebaseConfigured(): Boolean {
-        return runCatching {
-            FirebaseApp.getApps(appContext).isNotEmpty()
-        }.getOrDefault(false)
-    }
+    fun isFirebaseConfigured(): Boolean = runCatching {
+        FirebaseApp.getApps(appContext).isNotEmpty()
+    }.getOrDefault(false)
 
     fun currentUser(): CloudUserSummary? {
         if (!isFirebaseConfigured()) return null
@@ -201,11 +199,9 @@ class CloudSyncService(
         }
     }
 
-    private fun tenantAuth(): FirebaseAuth {
-        return FirebaseAuth.getInstance().apply { setTenantId(BuildConfig.FIREBASE_TENANT_ID) }
-    }
+    private fun tenantAuth(): FirebaseAuth =
+        FirebaseAuth.getInstance().apply { setTenantId(BuildConfig.FIREBASE_TENANT_ID) }
 
-    private fun namedFirestore(): FirebaseFirestore {
-        return FirebaseFirestore.getInstance(FirebaseApp.getInstance(), BuildConfig.FIRESTORE_DATABASE_ID)
-    }
+    private fun namedFirestore(): FirebaseFirestore =
+        FirebaseFirestore.getInstance(FirebaseApp.getInstance(), BuildConfig.FIRESTORE_DATABASE_ID)
 }

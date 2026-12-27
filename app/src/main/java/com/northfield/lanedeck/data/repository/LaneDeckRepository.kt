@@ -137,9 +137,8 @@ class LaneDeckRepository(
         swolfLogs.forEach { dao.insertSwolfLog(it) }
     }
 
-    fun exportCsv(deck: SwimSetDeck, cssPaceSec: Int?, latestSwolf: Int?): String {
-        return ExportCodec.exportDeckCsv(deck, cssPaceSec, latestSwolf)
-    }
+    fun exportCsv(deck: SwimSetDeck, cssPaceSec: Int?, latestSwolf: Int?): String =
+        ExportCodec.exportDeckCsv(deck, cssPaceSec, latestSwolf)
 
     fun exportJson(deck: SwimSetDeck): String = ExportCodec.exportDeckJson(deck)
 
@@ -151,7 +150,6 @@ class LaneDeckRepository(
         return result
     }
 
-    fun exportKickboardPdf(deck: SwimSetDeck, cssPace100: String?, latestSwolf: Int?): Result<File> {
-        return ExportCodec.exportLaminatedKickboardPdf(context, deck, cssPace100, latestSwolf)
-    }
+    fun exportKickboardPdf(deck: SwimSetDeck, cssPace100: String?, latestSwolf: Int?): Result<File> =
+        ExportCodec.exportLaminatedKickboardPdf(context, deck, cssPace100, latestSwolf)
 }

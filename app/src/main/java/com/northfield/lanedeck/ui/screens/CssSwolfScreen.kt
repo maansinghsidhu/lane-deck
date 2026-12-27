@@ -122,7 +122,7 @@ fun CssSwolfScreen(
                 onDeleteSwolf = onDeleteSwolf,
             )
         }
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(72.dp))
     }
 }
 
@@ -274,7 +274,7 @@ private fun ProStrokeMatrixCard(state: LaneDeckUiState, onOpenPro: () -> Unit) {
     Card(
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().testTag("card_pro_matrix"),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(

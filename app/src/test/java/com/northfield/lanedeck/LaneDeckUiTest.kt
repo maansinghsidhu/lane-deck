@@ -47,7 +47,11 @@ class LaneDeckUiTest {
 
         composeRule.onNodeWithTag("input_swolf_strokes").performScrollTo().performTextReplacement("15")
         composeRule.onNodeWithTag("input_swolf_seconds").performScrollTo().performTextReplacement("20")
+        composeRule.onNodeWithTag("card_pro_matrix").performScrollTo()
         composeRule.onNodeWithTag("btn_calculate_swolf").performScrollTo().performClick()
+        composeRule.waitUntil(timeoutMillis = 3000L) {
+            composeRule.onAllNodesWithTag("txt_swolf_result").fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithTag("txt_swolf_result").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("txt_swolf_result").assertTextContains("SWOLF 35", substring = true)
 
@@ -63,6 +67,7 @@ class LaneDeckUiTest {
             composeRule.onAllNodesWithTag("txt_whiteboard_source").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag("txt_whiteboard_source").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("btn_export_pdf").performScrollTo()
         composeRule.onNodeWithTag("btn_export_csv").performScrollTo().performClick()
         composeRule.onNodeWithText("Export Ready").assertIsDisplayed()
     }
