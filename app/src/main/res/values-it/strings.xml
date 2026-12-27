@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LaneDeck</string>
+    <string name="tile_pace_clock_label">Orologio passo</string>
+    <string name="tile_pace_clock_subtitle">Bordo vasca</string>
+    <string name="notification_channel_pace_clock">Orologio bordo vasca</string>
+    <string name="notification_channel_pace_clock_desc">Mostra il conto alla rovescia attivo</string>
+    <string name="deck_timer_running">Intervallo di partenze attivo</string>
+    <string name="action_stop_clock">Ferma orologio</string>
+    <string name="widget_default_deck">Serie soglia CSS</string>
+    <string name="widget_css_label">CSS / 100</string>
+    <string name="widget_swolf_label">SWOLF</string>
+    <string name="shortcut_clock_short">Orologio passo</string>
+    <string name="shortcut_clock_long">Avvia orologio bordo vasca</string>
+    <string name="shortcut_css_short">CSS e SWOLF</string>
+    <string name="shortcut_css_long">Calcola CSS e SWOLF</string>
+    <string name="shortcut_builder_short">IA Lavagna</string>
+    <string name="shortcut_builder_long">Scansiona lavagna allenatore</string>
+</resources>

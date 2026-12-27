@@ -1,0 +1,13 @@
+LaneDeck is the ultimate offline-first companion app for competitive swimmers, Masters squads, and swimming coaches. Built for the pool deck with a high-contrast 4-color sweep-hand pace clock, wet-finger card set deck, and instant CSS (Critical Swim Speed) calculator.
+
+### Core Features
+- **Poolside Pace Clock**: 4-color sweep-hand analog/digital send-off timer optimized for direct sunlight and waterproof wrist wear.
+- **Critical Swim Speed (CSS)**: Instant 400m / 200m time trial calculation to determine exact training threshold paces per 100m.
+- **SWOLF & Stroke Efficiency**: Real-time stroke count and time logging to track swimming golf scores and improve stroke efficiency.
+- **Wet-Finger Set Deck**: Manage custom swim workouts, intervals, and rep sets without fumbling with water droplets.
+- **Quick Settings Tile & Widgets**: Launch the pace clock instantly from your notification shade or homescreen.
+- **Gemini Whiteboard OCR**: Scan coach workout whiteboards offline to convert handwriting into digital sets.
+- **Play Billing Pro**: Unlock cloud sync and advanced interval analytics.
+- **100% Offline Privacy**: Zero telemetry, zero tracking, and complete local data sovereignty.
+
+Privacy Policy: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#lane-deck

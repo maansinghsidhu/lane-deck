@@ -1,0 +1,68 @@
+package com.northfield.lanedeck
+
+import android.app.Application
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
+import androidx.test.core.app.ApplicationProvider
+import com.northfield.lanedeck.ui.LaneDeckApp
+import com.northfield.lanedeck.ui.LaneDeckViewModel
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class LaneDeckUiTest {
+
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    @Test
+    fun endToEndDeckCssSwolfAndProPreviewFlow() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val viewModel = LaneDeckViewModel(app)
+        composeRule.setContent {
+            LaneDeckApp(viewModel = viewModel)
+        }
+
+        composeRule.onNodeWithTag("pace_clock_canvas").assertIsDisplayed()
+        composeRule.onNodeWithTag("btn_start_pause_clock").assertIsDisplayed()
+        composeRule.onNodeWithTag("btn_next_rep").performClick()
+        composeRule.onNodeWithTag("btn_reset_clock").performClick()
+
+        // Navigate to CSS & SWOLF
+        composeRule.onNodeWithTag("nav_css_swolf").performClick()
+        composeRule.onNodeWithTag("input_t400").performScrollTo().performTextReplacement("6:00")
+        composeRule.onNodeWithTag("input_t200").performScrollTo().performTextReplacement("2:50")
+        composeRule.onNodeWithTag("btn_calculate_css").performScrollTo().performClick()
+        composeRule.onNodeWithTag("txt_css_result").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("1:35", substring = true).assertIsDisplayed()
+
+        composeRule.onNodeWithTag("input_swolf_strokes").performScrollTo().performTextReplacement("15")
+        composeRule.onNodeWithTag("input_swolf_seconds").performScrollTo().performTextReplacement("20")
+        composeRule.onNodeWithTag("btn_calculate_swolf").performScrollTo().performClick()
+        composeRule.onNodeWithTag("txt_swolf_result").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("SWOLF 35", substring = true).assertIsDisplayed()
+
+        // Enable Debug Pro Preview and verify Whiteboard AI import & CSV export
+        composeRule.onNodeWithTag("nav_pro").performClick()
+        composeRule.onNodeWithTag("switch_debug_pro_preview").performScrollTo().performClick()
+        composeRule.onNodeWithTag("txt_pro_header").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("LaneDeck Pro Active").assertIsDisplayed()
+
+        composeRule.onNodeWithTag("nav_builder").performClick()
+        composeRule.onNodeWithTag("btn_scan_whiteboard").performScrollTo().performClick()
+        composeRule.waitUntil(timeoutMillis = 5000L) {
+            composeRule.onAllNodesWithTag("txt_whiteboard_source").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("txt_whiteboard_source").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("btn_export_csv").performScrollTo().performClick()
+        composeRule.onNodeWithText("Export Ready").assertIsDisplayed()
+    }
+}

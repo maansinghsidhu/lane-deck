@@ -1,0 +1,3 @@
+LaneDeck adalah aplikasi offline untuk perenang kompetitif dan pelatih. Dilengkapi jam pace 4 warna, kalkulator CSS dan pelacak SWOLF.
+
+Kebijakan Privasi: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#lane-deck

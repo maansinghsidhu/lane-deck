@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LaneDeck</string>
+    <string name="tile_pace_clock_label">Reloj de ritmo</string>
+    <string name="tile_pace_clock_subtitle">Panel de piscina</string>
+    <string name="notification_channel_pace_clock">Reloj de ritmo junto a la piscina</string>
+    <string name="notification_channel_pace_clock_desc">Muestra el temporizador de salida de natación activo</string>
+    <string name="deck_timer_running">Intervalo de salida activo</string>
+    <string name="action_stop_clock">Detener reloj</string>
+    <string name="widget_default_deck">Serie umbral CSS</string>
+    <string name="widget_css_label">CSS / 100</string>
+    <string name="widget_swolf_label">SWOLF</string>
+    <string name="shortcut_clock_short">Reloj de ritmo</string>
+    <string name="shortcut_clock_long">Abrir reloj de ritmo</string>
+    <string name="shortcut_css_short">CSS y SWOLF</string>
+    <string name="shortcut_css_long">Calcular CSS y SWOLF</string>
+    <string name="shortcut_builder_short">IA Pizarra</string>
+    <string name="shortcut_builder_long">Escanear pizarra de entrenador</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LaneDeck</string>
+    <string name="tile_pace_clock_label">페이스 시계</string>
+    <string name="tile_pace_clock_subtitle">풀사이드 데크</string>
+    <string name="notification_channel_pace_clock">풀사이드 페이스 시계</string>
+    <string name="notification_channel_pace_clock_desc">활성 수영 출발 카운트다운 표시</string>
+    <string name="deck_timer_running">출발 간격 활성</string>
+    <string name="action_stop_clock">시계 중지</string>
+    <string name="widget_default_deck">CSS 역치 세트</string>
+    <string name="widget_css_label">CSS / 100</string>
+    <string name="widget_swolf_label">SWOLF</string>
+    <string name="shortcut_clock_short">페이스 시계</string>
+    <string name="shortcut_clock_long">풀사이드 시계 실행</string>
+    <string name="shortcut_css_short">CSS &amp; SWOLF</string>
+    <string name="shortcut_css_long">CSS 및 SWOLF 계산</string>
+    <string name="shortcut_builder_short">화이트보드 AI</string>
+    <string name="shortcut_builder_long">코치 보드 스캔</string>
+</resources>

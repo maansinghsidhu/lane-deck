@@ -1,0 +1,3 @@
+LaneDeck ist der ultimative Offline-Begleiter für Schwimmer und Trainer am Beckenrand. Mit 4-Farben-Pace-Clock und CSS-Rechner.
+
+Datenschutz: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#lane-deck

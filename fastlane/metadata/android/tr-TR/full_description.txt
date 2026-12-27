@@ -1,0 +1,3 @@
+LaneDeck, yüzücüler ve antrenörler için tasarlanmış 4 renkli kulvar saati ve CSS hesaplama uygulamasıdır.
+
+Gizlilik Politikası: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#lane-deck

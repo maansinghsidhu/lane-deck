@@ -1,0 +1,3 @@
+LaneDeck è l'app ideale per nuotatori e allenatori a bordo vasca. Orologio a 4 colori, calcolo CSS e gestione serie offline.
+
+Informativa sulla privacy: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#lane-deck
