@@ -1,0 +1,29 @@
+appId: com.northfield.lanedeck
+---
+- launchApp:
+    clearState: false
+- tapOn:
+    id: "nav_deck"
+- assertVisible:
+    id: "pace_clock_canvas"
+- scrollUntilVisible:
+    element:
+      id: "btn_start_pause_clock"
+    direction: DOWN
+- tapOn:
+    id: "btn_start_pause_clock"
+- assertVisible: "PAUSE"
+- tapOn:
+    id: "btn_next_rep"
+- tapOn:
+    id: "btn_start_pause_clock"
+- assertVisible: "START DECK"
+- tapOn:
+    id: "btn_reset_clock"
+- scrollUntilVisible:
+    element:
+      id: "poolside_card_pager"
+    direction: DOWN
+- assertVisible:
+    id: "deck_card_0"
+- takeScreenshot: "02-poolside-set-deck-clock"

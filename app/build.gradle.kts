@@ -117,6 +117,12 @@ android {
         }
     }
 
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
     lint {
         abortOnError = true
         warningsAsErrors = false
@@ -127,6 +133,10 @@ android {
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
     arg("room.incremental", "true")
+}
+
+tasks.matching { it.name == "kspReleaseKotlin" }.configureEach {
+    mustRunAfter(tasks.matching { it.name == "kspDebugKotlin" })
 }
 
 detekt {

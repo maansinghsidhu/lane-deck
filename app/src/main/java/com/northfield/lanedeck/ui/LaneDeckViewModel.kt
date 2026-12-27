@@ -93,6 +93,12 @@ class LaneDeckViewModel(
     private val audioCues: PoolsideAudioCues = PoolsideAudioCues(application),
 ) : AndroidViewModel(application) {
 
+    // Required by AndroidViewModelFactory reflection on single-arg (Application) launch.
+    constructor(application: Application) : this(
+        application = application,
+        repository = LaneDeckRepository(application),
+    )
+
     private val destinationFlow = MutableStateFlow(DeckDestination.DECK)
     private val clockFlow = MutableStateFlow(ClockState())
     private val transientFlow = MutableStateFlow(TransientUiFlags())
@@ -151,6 +157,11 @@ class LaneDeckViewModel(
         entitlementRepository.initialize()
         viewModelScope.launch {
             repository.seedInitialDeckIfEmpty()
+        }
+        viewModelScope.launch {
+            SendOffTimerService.stopEvents.collect {
+                pauseClock()
+            }
         }
     }
 

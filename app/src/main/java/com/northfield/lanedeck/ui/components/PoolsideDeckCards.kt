@@ -24,9 +24,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.northfield.lanedeck.R
 import com.northfield.lanedeck.domain.PoolCourse
 import com.northfield.lanedeck.domain.SwimPhysicsEngine
 import com.northfield.lanedeck.domain.WorkoutBlock
@@ -104,24 +106,37 @@ private fun DeckBlockCard(
         Column(modifier = Modifier.padding(18.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Surface(
                     color = MaterialTheme.colorScheme.primaryContainer,
                     shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.weight(1f),
                 ) {
                     Text(
-                        text = "CARD ${page + 1}/$totalBlocks · ${block.zone.label.uppercase()}",
+                        text = stringResource(
+                            R.string.card_badge_format,
+                            page + 1,
+                            totalBlocks,
+                            block.zone.label.uppercase(),
+                        ),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                     )
                 }
                 Text(
-                    text = if (isCurrent) "REP $currentRep/${block.reps}" else "${block.reps} REPS",
+                    text = if (isCurrent) {
+                        stringResource(R.string.card_rep_current_format, currentRep, block.reps)
+                    } else {
+                        stringResource(R.string.card_reps_format, block.reps)
+                    },
                     style = TabularMetricStyle,
                     color = MaterialTheme.colorScheme.secondary,
+                    maxLines = 1,
                 )
             }
             Spacer(modifier = Modifier.height(10.dp))
@@ -139,12 +154,15 @@ private fun DeckBlockCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
-                    text = "Send-off ${SwimPhysicsEngine.formatTimeMMSS(block.sendOffSeconds)}",
+                    text = stringResource(
+                        R.string.card_send_off_format,
+                        SwimPhysicsEngine.formatTimeMMSS(block.sendOffSeconds),
+                    ),
                     style = TabularMetricStyle,
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Text(
-                    text = "Rest ~${block.restSeconds}s",
+                    text = stringResource(R.string.card_rest_format, block.restSeconds),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

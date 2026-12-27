@@ -5,10 +5,13 @@ import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.ToneGenerator
+import android.os.Handler
+import android.os.Looper
 
 class PoolsideAudioCues(context: Context) {
     private val audioManager = context.applicationContext
         .getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     fun playCountdownTick() {
         playToneWithDucking(tone = ToneGenerator.TONE_PROP_BEEP, durationMs = 120)
@@ -32,16 +35,23 @@ class PoolsideAudioCues(context: Context) {
         } else {
             null
         }
-        runCatching {
+        val generator = runCatching {
             if (focusRequest != null) {
                 manager?.requestAudioFocus(focusRequest)
             }
-            val generator = ToneGenerator(AudioManager.STREAM_MUSIC, 85)
-            generator.startTone(tone, durationMs)
-            generator.release()
-        }
-        if (focusRequest != null) {
-            runCatching { manager?.abandonAudioFocusRequest(focusRequest) }
-        }
+            ToneGenerator(AudioManager.STREAM_MUSIC, 85).also {
+                it.startTone(tone, durationMs)
+            }
+        }.getOrNull()
+
+        mainHandler.postDelayed(
+            {
+                runCatching { generator?.release() }
+                if (focusRequest != null) {
+                    runCatching { manager?.abandonAudioFocusRequest(focusRequest) }
+                }
+            },
+            durationMs.toLong() + 80L,
+        )
     }
 }

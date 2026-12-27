@@ -1,0 +1,43 @@
+appId: com.northfield.lanedeck
+---
+- launchApp:
+    clearState: false
+- tapOn:
+    id: "nav_pro"
+- scrollUntilVisible:
+    element:
+      id: "switch_debug_pro_preview"
+    direction: DOWN
+- tapOn:
+    id: "switch_debug_pro_preview"
+- scrollUntilVisible:
+    element:
+      id: "txt_pro_header"
+    direction: UP
+- assertVisible: "LaneDeck Pro Active"
+- tapOn:
+    id: "nav_builder"
+- scrollUntilVisible:
+    element:
+      id: "btn_scan_whiteboard"
+    direction: DOWN
+- tapOn:
+    id: "btn_scan_whiteboard"
+- extendedWaitUntil:
+    visible:
+      id: "txt_whiteboard_source"
+    timeout: 15000
+- assertVisible:
+    id: "txt_whiteboard_source"
+- scrollUntilVisible:
+    element:
+      id: "btn_export_pdf"
+    direction: DOWN
+- tapOn:
+    id: "btn_export_csv"
+- extendedWaitUntil:
+    visible: "Export Ready"
+    timeout: 5000
+- assertVisible: "Export Ready"
+- tapOn: "Done"
+- takeScreenshot: "03-whiteboard-ai-import-pro"

@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">LaneDeck</string>
+    <string name="brand_lanedeck">LANEDECK</string>
+    <string name="badge_pro">PRO</string>
+    <string name="badge_best_value">BEST VALUE</string>
     <string name="tile_pace_clock_label">Pace Clock</string>
     <string name="tile_pace_clock_subtitle">Poolside Deck</string>
     <string name="notification_channel_pace_clock">Poolside Pace Clock</string>
@@ -16,4 +19,102 @@
     <string name="shortcut_css_long">Calculate CSS &amp; SWOLF</string>
     <string name="shortcut_builder_short">Whiteboard AI</string>
     <string name="shortcut_builder_long">Scan Coach Whiteboard</string>
+
+    <string name="clock_state_send_off">SEND-OFF</string>
+    <string name="clock_state_ready">READY</string>
+    <string name="clock_interval_format">INT %1$s</string>
+    <string name="cd_pace_clock">Poolside pace clock, %1$s remaining</string>
+
+    <string name="card_badge_format">CARD %1$d/%2$d · %3$s</string>
+    <string name="card_rep_current_format">REP %1$d/%2$d</string>
+    <string name="card_reps_format">%1$d REPS</string>
+    <string name="card_send_off_format">Send-off %1$s</string>
+    <string name="card_rest_format">Rest ~%1$ds</string>
+
+    <string name="action_create_first_deck">Create Your First Workout Deck</string>
+    <string name="deck_default_title">Poolside Pace Deck</string>
+    <string name="deck_summary_format">%1$d%2$s total · %3$d blocks</string>
+    <string name="deck_ready_subtitle">Ready for poolside interval timing</string>
+    <string name="deck_css_format">CSS %1$s</string>
+    <string name="cd_pause_clock">Pause clock</string>
+    <string name="cd_start_clock">Start clock</string>
+    <string name="action_pause">PAUSE</string>
+    <string name="action_start_deck">START DECK</string>
+    <string name="cd_next_rep">Next rep</string>
+    <string name="action_next">NEXT</string>
+    <string name="cd_reset_clock">Reset clock</string>
+    <string name="cue_audio_on">Audio Beeps ON</string>
+    <string name="cue_audio_muted">Audio Muted</string>
+    <string name="cue_flash_on">3s Flash Cue ON</string>
+    <string name="cue_flash_off">Flash Off</string>
+
+    <string name="css_swolf_lab_title">CSS &amp; SWOLF Lab</string>
+    <string name="cd_pro_feature">Pro feature</string>
+    <string name="css_card_title_format">Critical Swim Speed (400%1$s / 200%2$s)</string>
+    <string name="css_400_label_format">400%1$s Time (m:ss)</string>
+    <string name="css_200_label_format">200%1$s Time (m:ss)</string>
+    <string name="btn_compute_save_css">Compute &amp; Save CSS Pace</string>
+    <string name="css_current_format">Current CSS: %1$s</string>
+    <string name="swolf_card_title_format">SWOLF Stroke Efficiency (%1$s length)</string>
+    <string name="swolf_strokes_label">Strokes / length</string>
+    <string name="swolf_seconds_label">Seconds / length</string>
+    <string name="btn_log_swolf">Log SWOLF Score</string>
+    <string name="pro_matrix_title">Multi-Stroke CSS &amp; SWOLF Matrix</string>
+    <string name="pro_matrix_desc">Track Backstroke, Breaststroke, Butterfly &amp; IM longitudinal analytics with LaneDeck Pro.</string>
+    <string name="btn_unlock_matrix">Unlock Multi-Stroke Matrix</string>
+    <string name="recent_telemetry_title">Recent Telemetry</string>
+    <string name="cd_delete_css">Delete CSS record</string>
+    <string name="cd_delete_swolf">Delete SWOLF record</string>
+
+    <string name="builder_title">Workout Builder &amp; Whiteboard AI</string>
+    <string name="whiteboard_ocr_title">Coach Whiteboard OCR (Gemini 2.5 Flash)</string>
+    <string name="whiteboard_ocr_desc_pro">Pick a poolside whiteboard photo or paste coach shorthand to generate timed deck cards.</string>
+    <string name="whiteboard_ocr_desc_free">Pro Feature: convert handwritten poolside whiteboards &amp; team PDFs straight into deck cards.</string>
+    <string name="whiteboard_notes_label">Coach whiteboard text or notes</string>
+    <string name="btn_photo_attached">Photo Attached</string>
+    <string name="btn_pick_photo">Pick Photo</string>
+    <string name="btn_import_to_deck">Import to Deck</string>
+    <string name="btn_unlock_pro_scan">Unlock Pro Scan</string>
+    <string name="whiteboard_last_source_format">Last import source: %1$s</string>
+    <string name="quick_presets_title">Quick Preset Generators</string>
+    <string name="saved_decks_title">Saved Decks</string>
+    <string name="add_block_title">Add Block to Active Deck</string>
+    <string name="label_reps">Reps</string>
+    <string name="label_dist">Dist</string>
+    <string name="label_rest_s">Rest (s)</string>
+    <string name="label_coach_cue">Coach cue (optional)</string>
+    <string name="btn_append_block">Append Block</string>
+    <string name="cd_remove_block">Remove block</string>
+    <string name="exports_card_title">Exports &amp; Laminated Poolside Sheet</string>
+    <string name="btn_csv">CSV</string>
+    <string name="btn_json">JSON</string>
+    <string name="btn_import">Import</string>
+    <string name="btn_export_pdf_pro">Generate Laminated Kickboard PDF</string>
+    <string name="btn_export_pdf_free">Pro: Laminated PDF Sheet</string>
+    <string name="dialog_import_title">Import Deck JSON</string>
+    <string name="dialog_import_label">Paste exported deck JSON</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="dialog_export_ready_title">Export Ready</string>
+    <string name="action_done">Done</string>
+    <string name="export_pdf_saved_format">Saved laminated poolside PDF sheet:\n%1$s</string>
+
+    <string name="pro_header_active">LaneDeck Pro Active</string>
+    <string name="pro_header_free">Upgrade to LaneDeck Pro</string>
+    <string name="pro_value_prop">Unlock Gemini 2.5 Flash Coach Whiteboard OCR, Multi-Stroke CSS/SWOLF Analytics, Laminated Kickboard PDFs, and Cloud Squad Sync.</string>
+    <string name="btn_restore_purchases">Restore Google Play Purchases</string>
+    <string name="debug_pro_preview_title">Debug / Offline Pro Preview</string>
+    <string name="debug_pro_preview_desc">Local verification toggle for testing Pro features without Play Store.</string>
+    <string name="btn_active">Active</string>
+    <string name="btn_choose">Choose</string>
+    <string name="cloud_sync_title">Optional Multi-Device Cloud Sync</string>
+    <string name="cloud_signed_in_format">Signed in: %1$s</string>
+    <string name="cloud_sign_in_desc">Sign in optionally to sync decks across phone &amp; tablet.</string>
+    <string name="cloud_offline_desc">Offline preview mode: local Room &amp; DataStore persistence is active.</string>
+    <string name="btn_google_sign_in">Google Sign-In</string>
+    <string name="btn_sign_out">Sign Out</string>
+    <string name="btn_sync_now">Sync Now</string>
+    <string name="prefs_title">Poolside Display &amp; Privacy</string>
+    <string name="prefs_dynamic_color">Material You Dynamic Color</string>
+    <string name="prefs_keep_awake">Keep Poolside Clock Awake</string>
+    <string name="btn_privacy_policy">Privacy Policy (Northfield Software LTD)</string>
 </resources>

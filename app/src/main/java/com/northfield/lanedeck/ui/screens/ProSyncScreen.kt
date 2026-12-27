@@ -31,9 +31,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.northfield.lanedeck.BuildConfig
+import com.northfield.lanedeck.R
 import com.northfield.lanedeck.billing.PlanOfferUi
 import com.northfield.lanedeck.billing.ProPlan
 import com.northfield.lanedeck.ui.LaneDeckUiState
@@ -63,15 +65,14 @@ fun ProSyncScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
-            text = if (state.billing.isPro) "LaneDeck Pro Active" else "Upgrade to LaneDeck Pro",
+            text = stringResource(if (state.billing.isPro) R.string.pro_header_active else R.string.pro_header_free),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.testTag("txt_pro_header"),
         )
 
         Text(
-            text = "Unlock Gemini 2.5 Flash Coach Whiteboard OCR, Multi-Stroke CSS/SWOLF Analytics, " +
-                "Laminated Kickboard PDFs, and Cloud Squad Sync.",
+            text = stringResource(R.string.pro_value_prop),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -92,7 +93,7 @@ fun ProSyncScreen(
             onClick = onRestorePurchases,
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("btn_restore_purchases"),
         ) {
-            Text("Restore Google Play Purchases")
+            Text(stringResource(R.string.btn_restore_purchases))
         }
 
         if (BuildConfig.DEBUG) {
@@ -108,12 +109,12 @@ fun ProSyncScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Debug / Offline Pro Preview",
+                            text = stringResource(R.string.debug_pro_preview_title),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                         )
                         Text(
-                            text = "Local verification toggle for testing Pro features without Play Store.",
+                            text = stringResource(R.string.debug_pro_preview_desc),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -180,7 +181,7 @@ private fun PlanOfferCard(
                         shape = RoundedCornerShape(8.dp),
                     ) {
                         Text(
-                            text = "BEST VALUE",
+                            text = stringResource(R.string.badge_best_value),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -200,7 +201,7 @@ private fun PlanOfferCard(
                 enabled = !isActivePlan,
                 modifier = Modifier.heightIn(min = 48.dp).testTag("btn_buy_${offer.plan.name.lowercase()}"),
             ) {
-                Text(if (isActivePlan) "Active" else "Choose")
+                Text(stringResource(if (isActivePlan) R.string.btn_active else R.string.btn_choose))
             }
         }
     }
@@ -220,16 +221,16 @@ private fun CloudSyncCard(
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                text = "Optional Multi-Device Cloud Sync",
+                text = stringResource(R.string.cloud_sync_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
             val user = state.cloudUser
             Text(
                 text = when {
-                    user != null -> "Signed in: ${user.email ?: user.uid}"
-                    state.isFirebaseConfigured -> "Sign in optionally to sync decks across phone & tablet."
-                    else -> "Offline preview mode: local Room & DataStore persistence is active."
+                    user != null -> stringResource(R.string.cloud_signed_in_format, user.email ?: user.uid)
+                    state.isFirebaseConfigured -> stringResource(R.string.cloud_sign_in_desc)
+                    else -> stringResource(R.string.cloud_offline_desc)
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -240,21 +241,25 @@ private fun CloudSyncCard(
                         onClick = onGoogleSignIn,
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("btn_google_signin"),
                     ) {
-                        Text("Google Sign-In")
+                        Text(stringResource(R.string.btn_google_sign_in))
                     }
                 } else {
                     OutlinedButton(
                         onClick = onSignOut,
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                     ) {
-                        Text("Sign Out")
+                        Text(stringResource(R.string.btn_sign_out))
                     }
                     Button(
                         onClick = onSyncNow,
                         enabled = !state.isSyncingCloud,
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("btn_sync_now"),
                     ) {
-                        if (state.isSyncingCloud) CircularProgressIndicator(strokeWidth = 2.dp) else Text("Sync Now")
+                        if (state.isSyncingCloud) {
+                            CircularProgressIndicator(strokeWidth = 2.dp)
+                        } else {
+                            Text(stringResource(R.string.btn_sync_now))
+                        }
                     }
                 }
             }
@@ -277,28 +282,36 @@ private fun DeckPreferencesCard(
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                text = "Poolside Display & Privacy",
+                text = stringResource(R.string.prefs_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text("Material You Dynamic Color", style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    text = stringResource(R.string.prefs_dynamic_color),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f),
+                )
                 Switch(checked = dynamicColor, onCheckedChange = onToggleDynamicColor)
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text("Keep Poolside Clock Awake", style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    text = stringResource(R.string.prefs_keep_awake),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f),
+                )
                 Switch(checked = keepScreenOn, onCheckedChange = onToggleKeepScreenOn)
             }
             TextButton(onClick = onOpenPrivacy, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text("Privacy Policy (Northfield Software LTD)")
+                Text(stringResource(R.string.btn_privacy_policy))
             }
         }
     }

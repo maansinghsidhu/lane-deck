@@ -5,6 +5,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,11 +35,13 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.northfield.lanedeck.R
 import com.northfield.lanedeck.domain.PoolCourse
 import com.northfield.lanedeck.ui.screens.BuilderWhiteboardScreen
 import com.northfield.lanedeck.ui.screens.CssSwolfScreen
@@ -144,6 +148,7 @@ fun LaneDeckApp(viewModel: LaneDeckViewModel) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PoolsideDeckTopBar(
     selectedDestination: DeckDestination,
@@ -158,17 +163,17 @@ private fun PoolsideDeckTopBar(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
-                        text = "LANEDECK",
+                        text = stringResource(R.string.brand_lanedeck),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
@@ -179,7 +184,7 @@ private fun PoolsideDeckTopBar(
                             shape = RoundedCornerShape(8.dp),
                         ) {
                             Text(
-                                text = "PRO",
+                                text = stringResource(R.string.badge_pro),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
@@ -192,8 +197,8 @@ private fun PoolsideDeckTopBar(
                         FilterChip(
                             selected = selectedCourse == course,
                             onClick = { onSelectCourse(course) },
-                            label = { Text(course.shortLabel) },
-                            modifier = Modifier.heightIn(min = 38.dp).testTag("course_${course.shortLabel}"),
+                            label = { Text(course.shortLabel, maxLines = 1) },
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("course_${course.shortLabel}"),
                         )
                     }
                 }

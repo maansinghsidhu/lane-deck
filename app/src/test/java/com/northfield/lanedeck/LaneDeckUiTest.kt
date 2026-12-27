@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ApplicationProvider
 import com.northfield.lanedeck.data.local.LaneDeckPreferences
 import com.northfield.lanedeck.ui.LaneDeckApp
@@ -38,6 +39,17 @@ class LaneDeckUiTest {
     fun resetPrefsAfter() {
         val app = ApplicationProvider.getApplicationContext<Application>()
         runBlocking { LaneDeckPreferences(app).setDebugProPreview(false) }
+    }
+
+    @Test
+    fun androidViewModelFactoryInstantiatesViewModel() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val factory = ViewModelProvider.AndroidViewModelFactory.getInstance(app)
+        val viewModel = factory.create(LaneDeckViewModel::class.java)
+        composeRule.setContent {
+            LaneDeckApp(viewModel = viewModel)
+        }
+        composeRule.onNodeWithTag("pace_clock_canvas").performScrollTo().assertIsDisplayed()
     }
 
     @Test
