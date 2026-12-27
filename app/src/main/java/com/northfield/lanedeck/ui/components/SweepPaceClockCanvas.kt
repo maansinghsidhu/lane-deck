@@ -72,7 +72,7 @@ fun SweepPaceClockCanvas(
 
     Box(
         modifier = modifier
-            .sizeIn(maxWidth = 300.dp, maxHeight = 300.dp)
+            .sizeIn(maxWidth = 240.dp, maxHeight = 240.dp)
             .fillMaxWidth()
             .aspectRatio(1f)
             .testTag("pace_clock_canvas")

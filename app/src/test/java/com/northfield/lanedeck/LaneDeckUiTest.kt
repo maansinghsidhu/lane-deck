@@ -31,32 +31,32 @@ class LaneDeckUiTest {
             LaneDeckApp(viewModel = viewModel)
         }
 
-        composeRule.onNodeWithTag("pace_clock_canvas").assertIsDisplayed()
-        composeRule.onNodeWithTag("btn_start_pause_clock").assertIsDisplayed()
-        composeRule.onNodeWithTag("btn_next_rep").performClick()
-        composeRule.onNodeWithTag("btn_reset_clock").performClick()
+        composeRule.onNodeWithTag("pace_clock_canvas").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("btn_start_pause_clock").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("btn_next_rep").performScrollTo().performClick()
+        composeRule.onNodeWithTag("btn_reset_clock").performScrollTo().performClick()
 
         // Navigate to CSS & SWOLF
-        composeRule.onNodeWithTag("nav_css_swolf").performClick()
+        composeRule.onNodeWithTag("nav_css_swolf").performScrollTo().performClick()
         composeRule.onNodeWithTag("input_t400").performScrollTo().performTextReplacement("6:00")
         composeRule.onNodeWithTag("input_t200").performScrollTo().performTextReplacement("2:50")
         composeRule.onNodeWithTag("btn_calculate_css").performScrollTo().performClick()
         composeRule.onNodeWithTag("txt_css_result").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("1:35", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("1:35", substring = true).performScrollTo().assertIsDisplayed()
 
         composeRule.onNodeWithTag("input_swolf_strokes").performScrollTo().performTextReplacement("15")
         composeRule.onNodeWithTag("input_swolf_seconds").performScrollTo().performTextReplacement("20")
         composeRule.onNodeWithTag("btn_calculate_swolf").performScrollTo().performClick()
         composeRule.onNodeWithTag("txt_swolf_result").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("SWOLF 35", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("SWOLF 35", substring = true).performScrollTo().assertIsDisplayed()
 
         // Enable Debug Pro Preview and verify Whiteboard AI import & CSV export
-        composeRule.onNodeWithTag("nav_pro").performClick()
+        composeRule.onNodeWithTag("nav_pro").performScrollTo().performClick()
         composeRule.onNodeWithTag("switch_debug_pro_preview").performScrollTo().performClick()
         composeRule.onNodeWithTag("txt_pro_header").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("LaneDeck Pro Active").assertIsDisplayed()
+        composeRule.onNodeWithText("LaneDeck Pro Active").performScrollTo().assertIsDisplayed()
 
-        composeRule.onNodeWithTag("nav_builder").performClick()
+        composeRule.onNodeWithTag("nav_builder").performScrollTo().performClick()
         composeRule.onNodeWithTag("btn_scan_whiteboard").performScrollTo().performClick()
         composeRule.waitUntil(timeoutMillis = 5000L) {
             composeRule.onAllNodesWithTag("txt_whiteboard_source").fetchSemanticsNodes().isNotEmpty()
