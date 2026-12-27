@@ -152,6 +152,11 @@ class LaneDeckViewModel(
         viewModelScope.launch {
             repository.seedInitialDeckIfEmpty()
         }
+        viewModelScope.launch {
+            SendOffTimerService.stopEvents.collect {
+                pauseClock()
+            }
+        }
     }
 
     private fun syncClockWithDeck(clock: ClockState, deck: SwimSetDeck?): ClockState {

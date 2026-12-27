@@ -104,17 +104,20 @@ private fun DeckBlockCard(
         Column(modifier = Modifier.padding(18.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Surface(
                     color = MaterialTheme.colorScheme.primaryContainer,
                     shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.weight(1f),
                 ) {
                     Text(
                         text = "CARD ${page + 1}/$totalBlocks · ${block.zone.label.uppercase()}",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                     )
                 }
@@ -122,6 +125,7 @@ private fun DeckBlockCard(
                     text = if (isCurrent) "REP $currentRep/${block.reps}" else "${block.reps} REPS",
                     style = TabularMetricStyle,
                     color = MaterialTheme.colorScheme.secondary,
+                    maxLines = 1,
                 )
             }
             Spacer(modifier = Modifier.height(10.dp))

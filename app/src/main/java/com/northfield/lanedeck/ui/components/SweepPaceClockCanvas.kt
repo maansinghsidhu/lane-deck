@@ -3,6 +3,7 @@ package com.northfield.lanedeck.ui.components
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,12 +27,10 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.northfield.lanedeck.domain.SwimPhysicsEngine
-import com.northfield.lanedeck.ui.theme.BuoyOrangeBright
-import com.northfield.lanedeck.ui.theme.PaceCyanBright
-import com.northfield.lanedeck.ui.theme.SplitEmeraldDark
 import com.northfield.lanedeck.ui.theme.TabularClockDisplayStyle
 import com.northfield.lanedeck.ui.theme.WarnAmberClock
 import kotlin.math.PI
@@ -58,23 +57,35 @@ fun SweepPaceClockCanvas(
         label = "pace_clock_sweep",
     )
 
+    val isDark = isSystemInDarkTheme()
+    val warnColor = if (isDark) WarnAmberClock else Color(0xFFB45309)
     val progressFraction = (elapsedSeconds.toFloat() / safeSendOff.toFloat()).coerceIn(0f, 1f)
     val dialStyle = PaceDialStyle(
         ringTrackColor = MaterialTheme.colorScheme.surfaceVariant,
         tickColor = MaterialTheme.colorScheme.onSurfaceVariant,
         centerSurfaceColor = MaterialTheme.colorScheme.surface,
+        primaryColor = MaterialTheme.colorScheme.primary,
+        secondaryColor = MaterialTheme.colorScheme.secondary,
+        tertiaryColor = MaterialTheme.colorScheme.tertiary,
+        warnColor = warnColor,
         flashGlowColor = if (flashActive && remainingSeconds in 1..3) {
-            BuoyOrangeBright
+            MaterialTheme.colorScheme.secondary
         } else {
             Color.Transparent
         },
-        sectorColor = resolveSectorColor(remainingSeconds, isRunning),
+        sectorColor = resolveSectorColor(
+            remainingSeconds = remainingSeconds,
+            isRunning = isRunning,
+            primary = MaterialTheme.colorScheme.primary,
+            secondary = MaterialTheme.colorScheme.secondary,
+            warn = warnColor,
+        ),
     )
     val formattedRemaining = SwimPhysicsEngine.formatTimeMMSS(remainingSeconds)
 
     Box(
         modifier = modifier
-            .sizeIn(maxWidth = 240.dp, maxHeight = 240.dp)
+            .sizeIn(maxWidth = 260.dp, maxHeight = 260.dp)
             .fillMaxWidth()
             .aspectRatio(1f)
             .testTag("pace_clock_canvas")
@@ -96,16 +107,26 @@ fun SweepPaceClockCanvas(
     }
 }
 
-private fun resolveSectorColor(remainingSeconds: Int, isRunning: Boolean): Color = when {
-    remainingSeconds <= 3 && isRunning -> BuoyOrangeBright
-    remainingSeconds <= 10 && isRunning -> WarnAmberClock
-    else -> PaceCyanBright
+private fun resolveSectorColor(
+    remainingSeconds: Int,
+    isRunning: Boolean,
+    primary: Color,
+    secondary: Color,
+    warn: Color,
+): Color = when {
+    remainingSeconds <= 3 && isRunning -> secondary
+    remainingSeconds <= 10 && isRunning -> warn
+    else -> primary
 }
 
 private data class PaceDialStyle(
     val ringTrackColor: Color,
     val tickColor: Color,
     val centerSurfaceColor: Color,
+    val primaryColor: Color,
+    val secondaryColor: Color,
+    val tertiaryColor: Color,
+    val warnColor: Color,
     val flashGlowColor: Color,
     val sectorColor: Color,
 )
@@ -118,7 +139,7 @@ private fun DrawScope.drawPaceClockDial(
     val diameter = size.minDimension
     val radius = diameter / 2f
     val center = Offset(size.width / 2f, size.height / 2f)
-    val outerStroke = diameter * 0.085f
+    val outerStroke = diameter * 0.08f
     val arcInset = outerStroke / 2f + 6f
     val arcSize = Size(diameter - arcInset * 2f, diameter - arcInset * 2f)
     val arcTopLeft = Offset(arcInset, arcInset)
@@ -129,14 +150,14 @@ private fun DrawScope.drawPaceClockDial(
     drawCircle(color = style.centerSurfaceColor, radius = radius - outerStroke * 0.7f, center = center)
 
     val quadrants = listOf(
-        -90f to PaceCyanBright,
-        0f to SplitEmeraldDark,
-        90f to BuoyOrangeBright,
-        180f to WarnAmberClock,
+        -90f to style.primaryColor,
+        0f to style.tertiaryColor,
+        90f to style.secondaryColor,
+        180f to style.warnColor,
     )
     quadrants.forEach { (startAngle, color) ->
         drawArc(
-            color = color.copy(alpha = 0.24f),
+            color = color.copy(alpha = 0.30f),
             startAngle = startAngle + 2f,
             sweepAngle = 86f,
             useCenter = false,
@@ -149,7 +170,7 @@ private fun DrawScope.drawPaceClockDial(
     val innerInset = arcInset + outerStroke * 0.75f
     val innerSize = Size(arcSize.width - outerStroke * 1.5f, arcSize.height - outerStroke * 1.5f)
     drawArc(
-        color = style.ringTrackColor.copy(alpha = 0.35f),
+        color = style.ringTrackColor.copy(alpha = 0.45f),
         startAngle = -90f,
         sweepAngle = 360f,
         useCenter = false,
@@ -168,7 +189,7 @@ private fun DrawScope.drawPaceClockDial(
     )
 
     drawWallTicks(center, radius, outerStroke, style.tickColor, style.sectorColor)
-    drawSweepHand(center, radius, outerStroke, animatedSweep)
+    drawSweepHand(center, radius, outerStroke, style.secondaryColor, animatedSweep)
 }
 
 private fun DrawScope.drawWallTicks(
@@ -184,7 +205,7 @@ private fun DrawScope.drawWallTicks(
         val innerR = radius - outerStroke * (if (isCardinal) 1.55f else 1.35f)
         val outerR = radius - outerStroke * 0.95f
         drawLine(
-            color = if (isCardinal) sectorColor else tickColor.copy(alpha = 0.55f),
+            color = if (isCardinal) sectorColor else tickColor.copy(alpha = 0.65f),
             start = Offset(
                 center.x + (cos(angleRad) * innerR).toFloat(),
                 center.y + (sin(angleRad) * innerR).toFloat(),
@@ -203,12 +224,13 @@ private fun DrawScope.drawSweepHand(
     center: Offset,
     radius: Float,
     outerStroke: Float,
+    handColor: Color,
     animatedSweep: Float,
 ) {
     val sweepRad = (animatedSweep - 90f) * (PI / 180.0)
     val handLength = radius - outerStroke * 1.45f
     drawLine(
-        color = BuoyOrangeBright,
+        color = handColor,
         start = center,
         end = Offset(
             center.x + (cos(sweepRad) * handLength).toFloat(),
@@ -217,7 +239,7 @@ private fun DrawScope.drawSweepHand(
         strokeWidth = 4.dp.toPx(),
         cap = StrokeCap.Round,
     )
-    drawCircle(color = BuoyOrangeBright, radius = 6.dp.toPx(), center = center)
+    drawCircle(color = handColor, radius = 6.dp.toPx(), center = center)
 }
 
 @Composable
@@ -229,23 +251,29 @@ private fun CenterClockReadout(
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
-        modifier = Modifier.padding(24.dp),
+        modifier = Modifier.padding(horizontal = 32.dp, vertical = 20.dp),
     ) {
         Text(
-            text = if (isRunning) "SEND-OFF IN" else "READY",
+            text = if (isRunning) "SEND-OFF" else "READY",
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
         Text(
             text = formattedRemaining,
-            style = TabularClockDisplayStyle,
+            style = TabularClockDisplayStyle.copy(fontSize = 32.sp, lineHeight = 36.sp),
             color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            softWrap = false,
             modifier = Modifier.testTag("pace_clock_readout"),
         )
         Text(
             text = "INT ${SwimPhysicsEngine.formatTimeMMSS(sendOffSeconds)}",
-            style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp),
+            style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp),
             color = MaterialTheme.colorScheme.primary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

@@ -284,17 +284,25 @@ private fun DeckPreferencesCard(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text("Material You Dynamic Color", style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    text = "Material You Dynamic Color",
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f),
+                )
                 Switch(checked = dynamicColor, onCheckedChange = onToggleDynamicColor)
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text("Keep Poolside Clock Awake", style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    text = "Keep Poolside Clock Awake",
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f),
+                )
                 Switch(checked = keepScreenOn, onCheckedChange = onToggleKeepScreenOn)
             }
             TextButton(onClick = onOpenPrivacy, modifier = Modifier.heightIn(min = 48.dp)) {

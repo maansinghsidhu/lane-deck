@@ -14,6 +14,9 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import com.northfield.lanedeck.MainActivity
 import com.northfield.lanedeck.R
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 
 class SendOffTimerService : Service() {
 
@@ -22,24 +25,24 @@ class SendOffTimerService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP -> {
+                stopEventsFlow.tryEmit(Unit)
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
-                return START_NOT_STICKY
             }
             ACTION_UPDATE, ACTION_START, null -> {
                 val title = intent?.getStringExtra(EXTRA_TITLE) ?: getString(R.string.app_name)
                 val status = intent?.getStringExtra(EXTRA_STATUS) ?: getString(R.string.deck_timer_running)
                 ensureChannel()
                 val notification = buildNotification(title, status)
-                val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+                val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
                 } else {
                     0
                 }
                 ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, type)
             }
         }
-        return START_STICKY
+        return START_NOT_STICKY
     }
 
     private fun ensureChannel() {
@@ -95,6 +98,9 @@ class SendOffTimerService : Service() {
         const val EXTRA_TITLE = "extra_title"
         const val EXTRA_STATUS = "extra_status"
 
+        private val stopEventsFlow = MutableSharedFlow<Unit>(extraBufferCapacity = 4)
+        val stopEvents: SharedFlow<Unit> = stopEventsFlow.asSharedFlow()
+
         fun startOrUpdate(context: Context, title: String, status: String) {
             val intent = Intent(context, SendOffTimerService::class.java).apply {
                 action = ACTION_START
@@ -105,10 +111,9 @@ class SendOffTimerService : Service() {
         }
 
         fun stop(context: Context) {
-            val intent = Intent(context, SendOffTimerService::class.java).apply {
-                action = ACTION_STOP
+            runCatching {
+                context.stopService(Intent(context, SendOffTimerService::class.java))
             }
-            runCatching { context.startService(intent) }
         }
     }
 }

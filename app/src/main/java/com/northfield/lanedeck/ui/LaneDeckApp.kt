@@ -5,6 +5,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -144,6 +146,7 @@ fun LaneDeckApp(viewModel: LaneDeckViewModel) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PoolsideDeckTopBar(
     selectedDestination: DeckDestination,
@@ -158,10 +161,10 @@ private fun PoolsideDeckTopBar(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -192,8 +195,8 @@ private fun PoolsideDeckTopBar(
                         FilterChip(
                             selected = selectedCourse == course,
                             onClick = { onSelectCourse(course) },
-                            label = { Text(course.shortLabel) },
-                            modifier = Modifier.heightIn(min = 38.dp).testTag("course_${course.shortLabel}"),
+                            label = { Text(course.shortLabel, maxLines = 1) },
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("course_${course.shortLabel}"),
                         )
                     }
                 }

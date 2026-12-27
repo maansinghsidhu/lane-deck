@@ -2,6 +2,8 @@ package com.northfield.lanedeck.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,6 +37,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.northfield.lanedeck.domain.SwimPhysicsEngine
 import com.northfield.lanedeck.domain.SwimSetDeck
@@ -186,10 +189,12 @@ private fun DeckActionControls(
                 imageVector = if (isRunning) Icons.Default.Pause else Icons.Default.PlayArrow,
                 contentDescription = if (isRunning) "Pause clock" else "Start clock",
             )
-            Spacer(modifier = Modifier.padding(horizontal = 4.dp))
+            Spacer(modifier = Modifier.padding(horizontal = 3.dp))
             Text(
                 text = if (isRunning) "PAUSE" else "START DECK",
                 style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
 
@@ -199,11 +204,10 @@ private fun DeckActionControls(
                 onNextRepOrCard()
             },
             shape = RoundedCornerShape(18.dp),
-            modifier = Modifier.weight(1f).heightIn(min = 58.dp).testTag("btn_next_rep"),
+            modifier = Modifier.weight(0.95f).heightIn(min = 58.dp).testTag("btn_next_rep"),
         ) {
             Icon(imageVector = Icons.Default.SkipNext, contentDescription = "Next rep")
-            Spacer(modifier = Modifier.padding(horizontal = 2.dp))
-            Text("NEXT")
+            Text("NEXT", maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
 
         OutlinedButton(
@@ -219,6 +223,7 @@ private fun DeckActionControls(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DeckCueToggles(
     audioEnabled: Boolean,
@@ -226,9 +231,10 @@ private fun DeckCueToggles(
     onToggleAudio: (Boolean) -> Unit,
     onToggleFlash: (Boolean) -> Unit,
 ) {
-    Row(
+    FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         FilterChip(
             selected = audioEnabled,

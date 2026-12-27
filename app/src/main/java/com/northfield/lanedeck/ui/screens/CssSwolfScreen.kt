@@ -192,8 +192,15 @@ private fun CssCalculatorCard(
             HorizontalDivider()
             TrainingZone.entries.forEach { zone ->
                 val pace = (latestCssPace100 + zone.offsetSecondsPer100).coerceAtLeast(20)
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(zone.label, style = MaterialTheme.typography.bodyMedium)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = zone.label,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f),
+                    )
                     Text(
                         text = "${SwimPhysicsEngine.formatTimeMMSS(pace)} / 100${course.unitLabel}",
                         style = TabularMetricStyle,
@@ -298,8 +305,15 @@ private fun ProStrokeMatrixCard(state: LaneDeckUiState, onOpenPro: () -> Unit) {
                     val swolf = state.swolfLogs.firstOrNull { it.strokeEnum == stroke }
                     val cssText = css?.let { SwimPhysicsEngine.formatTimeMMSS(it.paceSecondsPer100) } ?: "--:--"
                     val swolfText = swolf?.swolfScore?.toString() ?: "--"
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(stroke.label, style = MaterialTheme.typography.bodyLarge)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = stroke.label,
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.weight(1f),
+                        )
                         Text(text = "CSS $cssText · SWOLF $swolfText", style = TabularMetricStyle)
                     }
                 }
@@ -326,11 +340,12 @@ private fun RecentTelemetryCard(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
                         text = "CSS ${css.strokeEnum.code} · $formatted/100${css.courseEnum.unitLabel}",
                         style = TabularMetricStyle,
+                        modifier = Modifier.weight(1f),
                     )
                     IconButton(onClick = { onDeleteCss(css.id) }) {
                         Icon(Icons.Default.Delete, contentDescription = "Delete CSS record")
@@ -342,9 +357,9 @@ private fun RecentTelemetryCard(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text(text = line, style = TabularMetricStyle)
+                    Text(text = line, style = TabularMetricStyle, modifier = Modifier.weight(1f))
                     IconButton(onClick = { onDeleteSwolf(log.id) }) {
                         Icon(Icons.Default.Delete, contentDescription = "Delete SWOLF record")
                     }

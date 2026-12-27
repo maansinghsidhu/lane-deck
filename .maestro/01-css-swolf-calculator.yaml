@@ -1,0 +1,45 @@
+appId: com.northfield.lanedeck
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    id: "pace_clock_canvas"
+- tapOn:
+    id: "nav_css_swolf"
+- scrollUntilVisible:
+    element:
+      id: "input_t400"
+    direction: DOWN
+- tapOn:
+    id: "input_t400"
+- eraseText: 10
+- inputText: "6:00"
+- tapOn:
+    id: "input_t200"
+- eraseText: 10
+- inputText: "2:50"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "btn_calculate_css"
+    direction: DOWN
+- tapOn:
+    id: "btn_calculate_css"
+- assertVisible: "1:35"
+- scrollUntilVisible:
+    element:
+      id: "btn_calculate_swolf"
+    direction: DOWN
+- tapOn:
+    id: "input_swolf_strokes"
+- eraseText: 5
+- inputText: "15"
+- tapOn:
+    id: "input_swolf_seconds"
+- eraseText: 5
+- inputText: "20"
+- hideKeyboard
+- tapOn:
+    id: "btn_calculate_swolf"
+- assertVisible: "SWOLF 35"
+- takeScreenshot: "01-css-swolf-calculator"

@@ -32,7 +32,7 @@ val SplitEmeraldDark = Color(0xFF34D399)
 val WarnAmberClock = Color(0xFFFACC15)
 
 val LightOutline = Color(0xFF597685)
-val DarkOutline = Color(0xFF47697A)
+val DarkOutline = Color(0xFF6B8EA0)
 
 val LightError = Color(0xFFB3261E)
 val DarkError = Color(0xFFF28B82)

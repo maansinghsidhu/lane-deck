@@ -252,13 +252,20 @@ class PlayBillingEntitlementRepository(
         val validIds = ProPlan.entries.map { it.productId }.toSet()
         val relevant = purchases.filter { p -> p.products.any { it in validIds } }
         val pending = relevant.any { it.purchaseState == Purchase.PurchaseState.PENDING }
-        val purchased = relevant.firstOrNull { it.purchaseState == Purchase.PurchaseState.PURCHASED }
+        val purchasedList = relevant.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED }
+        val purchased = purchasedList.firstOrNull()
 
-        if (purchased != null && !purchased.isAcknowledged) {
+        purchasedList.filter { !it.isAcknowledged }.forEach { unacknowledged ->
             val ackParams = AcknowledgePurchaseParams.newBuilder()
-                .setPurchaseToken(purchased.purchaseToken)
+                .setPurchaseToken(unacknowledged.purchaseToken)
                 .build()
-            billingClient.acknowledgePurchase(ackParams) { /* handled asynchronously */ }
+            billingClient.acknowledgePurchase(ackParams) { ackResult ->
+                if (ackResult.responseCode != BillingClient.BillingResponseCode.OK) {
+                    _state.update {
+                        it.copy(statusMessage = "Play purchase acknowledgment pending retry.")
+                    }
+                }
+            }
         }
 
         hasPlayPurchase = purchased != null

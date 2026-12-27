@@ -132,21 +132,16 @@ private fun WhiteboardScannerCard(
 ) {
     val context = LocalContext.current
     var boardNotes by rememberSaveable { mutableStateOf(WhiteboardScannerService.DEFAULT_SAMPLE_WHITEBOARD) }
-    var pickedBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    var pickedUriString by rememberSaveable { mutableStateOf<String?>(null) }
+    val pickedBitmap = remember(pickedUriString) {
+        pickedUriString?.let { decodeWhiteboardBitmap(context, it) }
+    }
 
     val imagePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent(),
     ) { uri ->
         if (uri != null) {
-            pickedBitmap = runCatching {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    val source = ImageDecoder.createSource(context.contentResolver, uri)
-                    ImageDecoder.decodeBitmap(source)
-                } else {
-                    @Suppress("DEPRECATION")
-                    MediaStore.Images.Media.getBitmap(context.contentResolver, uri)
-                }
-            }.getOrNull()
+            pickedUriString = uri.toString()
         }
     }
 
@@ -455,8 +450,25 @@ private fun ExportPreviewDialogs(state: LaneDeckUiState, onDismiss: () -> Unit) 
         AlertDialog(
             onDismissRequest = onDismiss,
             title = { Text("Export Ready") },
-            text = { Text(bodyText.take(1500), style = MaterialTheme.typography.bodyMedium) },
+            text = {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    Text(bodyText.take(1500), style = MaterialTheme.typography.bodyMedium)
+                }
+            },
             confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } },
         )
     }
+}
+
+private fun decodeWhiteboardBitmap(context: android.content.Context, uriText: String): Bitmap? {
+    val uri = android.net.Uri.parse(uriText)
+    return runCatching {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            val source = ImageDecoder.createSource(context.contentResolver, uri)
+            ImageDecoder.decodeBitmap(source)
+        } else {
+            @Suppress("DEPRECATION")
+            MediaStore.Images.Media.getBitmap(context.contentResolver, uri)
+        }
+    }.getOrNull()
 }
