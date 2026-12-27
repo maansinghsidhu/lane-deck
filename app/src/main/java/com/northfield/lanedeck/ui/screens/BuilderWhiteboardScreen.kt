@@ -50,9 +50,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.northfield.lanedeck.R
 import com.northfield.lanedeck.ai.WhiteboardScannerService
 import com.northfield.lanedeck.domain.SwimPhysicsEngine
 import com.northfield.lanedeck.domain.SwimStroke
@@ -87,7 +89,7 @@ fun BuilderWhiteboardScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
-            text = "Workout Builder & Whiteboard AI",
+            text = stringResource(R.string.builder_title),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
         )
@@ -154,24 +156,22 @@ private fun WhiteboardScannerCard(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Text(
-                    text = "Coach Whiteboard OCR (Gemini 2.5 Flash)",
+                    text = stringResource(R.string.whiteboard_ocr_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
             }
             Text(
-                text = if (isPro) {
-                    "Pick a poolside whiteboard photo or paste coach shorthand to generate timed deck cards."
-                } else {
-                    "Pro Feature: convert handwritten poolside whiteboards & team PDFs straight into deck cards."
-                },
+                text = stringResource(
+                    if (isPro) R.string.whiteboard_ocr_desc_pro else R.string.whiteboard_ocr_desc_free,
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             OutlinedTextField(
                 value = boardNotes,
                 onValueChange = { boardNotes = it },
-                label = { Text("Coach whiteboard text or notes") },
+                label = { Text(stringResource(R.string.whiteboard_notes_label)) },
                 minLines = 3,
                 maxLines = 5,
                 modifier = Modifier.fillMaxWidth().testTag("input_whiteboard_notes"),
@@ -183,7 +183,11 @@ private fun WhiteboardScannerCard(
                 ) {
                     Icon(Icons.Default.PhotoLibrary, contentDescription = null)
                     Spacer(Modifier.padding(horizontal = 3.dp))
-                    Text(if (pickedBitmap != null) "Photo Attached" else "Pick Photo")
+                    Text(
+                        stringResource(
+                            if (pickedBitmap != null) R.string.btn_photo_attached else R.string.btn_pick_photo,
+                        ),
+                    )
                 }
                 Button(
                     onClick = { if (isPro) onScanWhiteboard(boardNotes, pickedBitmap) else onOpenPro() },
@@ -193,13 +197,17 @@ private fun WhiteboardScannerCard(
                     if (isScanning) {
                         CircularProgressIndicator(strokeWidth = 2.dp)
                     } else {
-                        Text(if (isPro) "Import to Deck" else "Unlock Pro Scan")
+                        Text(
+                            stringResource(
+                                if (isPro) R.string.btn_import_to_deck else R.string.btn_unlock_pro_scan,
+                            ),
+                        )
                     }
                 }
             }
             lastSource?.let { src ->
                 Text(
-                    text = "Last import source: $src",
+                    text = stringResource(R.string.whiteboard_last_source_format, src),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.tertiary,
                     modifier = Modifier.testTag("txt_whiteboard_source"),
@@ -224,7 +232,11 @@ private fun PresetAndBlockEditorCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Quick Preset Generators", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(
+                stringResource(R.string.quick_presets_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -243,7 +255,7 @@ private fun PresetAndBlockEditorCard(
                 }
             }
             if (state.decks.size > 1) {
-                Text("Saved Decks", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.saved_decks_title), style = MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     state.decks.take(6).forEach { deck ->
                         FilterChip(
@@ -272,12 +284,16 @@ private fun BlockBuilderInputs(onAddBlock: (WorkoutBlockInput) -> Unit) {
     var noteText by rememberSaveable { mutableStateOf("") }
     var zoneIndex by rememberSaveable { mutableStateOf(TrainingZone.CSS_THRESHOLD.ordinal) }
 
-    Text("Add Block to Active Deck", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+    Text(
+        stringResource(R.string.add_block_title),
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.Bold,
+    )
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         OutlinedTextField(
             value = repsText,
             onValueChange = { repsText = it },
-            label = { Text("Reps") },
+            label = { Text(stringResource(R.string.label_reps)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
             modifier = Modifier.weight(1f),
@@ -285,7 +301,7 @@ private fun BlockBuilderInputs(onAddBlock: (WorkoutBlockInput) -> Unit) {
         OutlinedTextField(
             value = distText,
             onValueChange = { distText = it },
-            label = { Text("Dist") },
+            label = { Text(stringResource(R.string.label_dist)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
             modifier = Modifier.weight(1f),
@@ -293,7 +309,7 @@ private fun BlockBuilderInputs(onAddBlock: (WorkoutBlockInput) -> Unit) {
         OutlinedTextField(
             value = restText,
             onValueChange = { restText = it },
-            label = { Text("Rest (s)") },
+            label = { Text(stringResource(R.string.label_rest_s)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
             modifier = Modifier.weight(1f),
@@ -311,7 +327,7 @@ private fun BlockBuilderInputs(onAddBlock: (WorkoutBlockInput) -> Unit) {
     OutlinedTextField(
         value = noteText,
         onValueChange = { noteText = it },
-        label = { Text("Coach cue (optional)") },
+        label = { Text(stringResource(R.string.label_coach_cue)) },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
@@ -333,7 +349,7 @@ private fun BlockBuilderInputs(onAddBlock: (WorkoutBlockInput) -> Unit) {
     ) {
         Icon(Icons.Default.Add, contentDescription = null)
         Spacer(Modifier.padding(horizontal = 4.dp))
-        Text("Append Block")
+        Text(stringResource(R.string.btn_append_block))
     }
 }
 
@@ -355,7 +371,7 @@ private fun ActiveBlockList(
                 modifier = Modifier.weight(1f),
             )
             IconButton(onClick = { onRemoveBlock(block.id) }) {
-                Icon(Icons.Default.Delete, contentDescription = "Remove block")
+                Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.cd_remove_block))
             }
         }
     }
@@ -380,7 +396,7 @@ private fun ExportBackupCard(
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                text = "Exports & Laminated Poolside Sheet",
+                text = stringResource(R.string.exports_card_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
@@ -389,16 +405,16 @@ private fun ExportBackupCard(
                     onClick = onExportCsv,
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("btn_export_csv"),
                 ) {
-                    Text("CSV")
+                    Text(stringResource(R.string.btn_csv))
                 }
                 OutlinedButton(onClick = onExportJson, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                    Text("JSON")
+                    Text(stringResource(R.string.btn_json))
                 }
                 OutlinedButton(
                     onClick = { showImportDialog = true },
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                 ) {
-                    Text("Import")
+                    Text(stringResource(R.string.btn_import))
                 }
             }
             Button(
@@ -407,7 +423,11 @@ private fun ExportBackupCard(
             ) {
                 Icon(Icons.Default.PictureAsPdf, contentDescription = null)
                 Spacer(Modifier.padding(horizontal = 4.dp))
-                Text(if (isPro) "Generate Laminated Kickboard PDF" else "Pro: Laminated PDF Sheet")
+                Text(
+                    stringResource(
+                        if (isPro) R.string.btn_export_pdf_pro else R.string.btn_export_pdf_free,
+                    ),
+                )
             }
         }
     }
@@ -415,12 +435,12 @@ private fun ExportBackupCard(
     if (showImportDialog) {
         AlertDialog(
             onDismissRequest = { showImportDialog = false },
-            title = { Text("Import Deck JSON") },
+            title = { Text(stringResource(R.string.dialog_import_title)) },
             text = {
                 OutlinedTextField(
                     value = importPayload,
                     onValueChange = { importPayload = it },
-                    label = { Text("Paste exported deck JSON") },
+                    label = { Text(stringResource(R.string.dialog_import_label)) },
                     minLines = 4,
                     maxLines = 8,
                 )
@@ -432,10 +452,10 @@ private fun ExportBackupCard(
                         importPayload = ""
                         showImportDialog = false
                     },
-                ) { Text("Import") }
+                ) { Text(stringResource(R.string.btn_import)) }
             },
             dismissButton = {
-                TextButton(onClick = { showImportDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showImportDialog = false }) { Text(stringResource(R.string.action_cancel)) }
             },
         )
     }
@@ -445,17 +465,17 @@ private fun ExportBackupCard(
 private fun ExportPreviewDialogs(state: LaneDeckUiState, onDismiss: () -> Unit) {
     val bodyText = state.exportedCsvText
         ?: state.exportedJsonText
-        ?: state.exportedPdfFile?.let { "Saved laminated poolside PDF sheet:\n${it.absolutePath}" }
+        ?: state.exportedPdfFile?.let { stringResource(R.string.export_pdf_saved_format, it.absolutePath) }
     if (bodyText != null) {
         AlertDialog(
             onDismissRequest = onDismiss,
-            title = { Text("Export Ready") },
+            title = { Text(stringResource(R.string.dialog_export_ready_title)) },
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                     Text(bodyText.take(1500), style = MaterialTheme.typography.bodyMedium)
                 }
             },
-            confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } },
+            confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_done)) } },
         )
     }
 }

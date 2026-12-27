@@ -36,9 +36,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.northfield.lanedeck.R
 import com.northfield.lanedeck.domain.SwimPhysicsEngine
 import com.northfield.lanedeck.domain.SwimSetDeck
 import com.northfield.lanedeck.ui.DeckDestination
@@ -100,7 +102,7 @@ fun DeckScreen(
                 onClick = { onNavigate(DeckDestination.BUILDER) },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
             ) {
-                Text("Create Your First Workout Deck")
+                Text(stringResource(R.string.action_create_first_deck))
             }
         }
 
@@ -129,16 +131,20 @@ private fun DeckHeaderSummary(activeDeck: SwimSetDeck?, latestCssPace100: Int) {
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = activeDeck?.title ?: "Poolside Pace Deck",
+                    text = activeDeck?.title ?: stringResource(R.string.deck_default_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 val subtitle = if (activeDeck != null) {
-                    "${activeDeck.totalDistance}${activeDeck.course.unitLabel} total · " +
-                        "${activeDeck.blocks.size} blocks"
+                    stringResource(
+                        R.string.deck_summary_format,
+                        activeDeck.totalDistance,
+                        activeDeck.course.unitLabel,
+                        activeDeck.blocks.size,
+                    )
                 } else {
-                    "Ready for poolside interval timing"
+                    stringResource(R.string.deck_ready_subtitle)
                 }
                 Text(
                     text = subtitle,
@@ -147,7 +153,10 @@ private fun DeckHeaderSummary(activeDeck: SwimSetDeck?, latestCssPace100: Int) {
                 )
             }
             Text(
-                text = "CSS ${SwimPhysicsEngine.formatTimeMMSS(latestCssPace100)}",
+                text = stringResource(
+                    R.string.deck_css_format,
+                    SwimPhysicsEngine.formatTimeMMSS(latestCssPace100),
+                ),
                 style = TabularMetricStyle,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -187,11 +196,13 @@ private fun DeckActionControls(
         ) {
             Icon(
                 imageVector = if (isRunning) Icons.Default.Pause else Icons.Default.PlayArrow,
-                contentDescription = if (isRunning) "Pause clock" else "Start clock",
+                contentDescription = stringResource(
+                    if (isRunning) R.string.cd_pause_clock else R.string.cd_start_clock,
+                ),
             )
             Spacer(modifier = Modifier.padding(horizontal = 3.dp))
             Text(
-                text = if (isRunning) "PAUSE" else "START DECK",
+                text = stringResource(if (isRunning) R.string.action_pause else R.string.action_start_deck),
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -206,8 +217,8 @@ private fun DeckActionControls(
             shape = RoundedCornerShape(18.dp),
             modifier = Modifier.weight(0.95f).heightIn(min = 58.dp).testTag("btn_next_rep"),
         ) {
-            Icon(imageVector = Icons.Default.SkipNext, contentDescription = "Next rep")
-            Text("NEXT", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Icon(imageVector = Icons.Default.SkipNext, contentDescription = stringResource(R.string.cd_next_rep))
+            Text(stringResource(R.string.action_next), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
 
         OutlinedButton(
@@ -218,7 +229,7 @@ private fun DeckActionControls(
             shape = RoundedCornerShape(18.dp),
             modifier = Modifier.heightIn(min = 58.dp).testTag("btn_reset_clock"),
         ) {
-            Icon(imageVector = Icons.Default.Refresh, contentDescription = "Reset clock")
+            Icon(imageVector = Icons.Default.Refresh, contentDescription = stringResource(R.string.cd_reset_clock))
         }
     }
 }
@@ -239,7 +250,9 @@ private fun DeckCueToggles(
         FilterChip(
             selected = audioEnabled,
             onClick = { onToggleAudio(!audioEnabled) },
-            label = { Text(if (audioEnabled) "Audio Beeps ON" else "Audio Muted") },
+            label = {
+                Text(stringResource(if (audioEnabled) R.string.cue_audio_on else R.string.cue_audio_muted))
+            },
             leadingIcon = {
                 Icon(
                     imageVector = if (audioEnabled) {
@@ -255,7 +268,7 @@ private fun DeckCueToggles(
         FilterChip(
             selected = flashEnabled,
             onClick = { onToggleFlash(!flashEnabled) },
-            label = { Text(if (flashEnabled) "3s Flash Cue ON" else "Flash Off") },
+            label = { Text(stringResource(if (flashEnabled) R.string.cue_flash_on else R.string.cue_flash_off)) },
             modifier = Modifier.testTag("chip_flash_cue"),
         )
     }

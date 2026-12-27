@@ -25,11 +25,13 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.northfield.lanedeck.R
 import com.northfield.lanedeck.domain.SwimPhysicsEngine
 import com.northfield.lanedeck.ui.theme.TabularClockDisplayStyle
 import com.northfield.lanedeck.ui.theme.WarnAmberClock
@@ -82,6 +84,7 @@ fun SweepPaceClockCanvas(
         ),
     )
     val formattedRemaining = SwimPhysicsEngine.formatTimeMMSS(remainingSeconds)
+    val clockContentDesc = stringResource(R.string.cd_pace_clock, formattedRemaining)
 
     Box(
         modifier = modifier
@@ -89,7 +92,7 @@ fun SweepPaceClockCanvas(
             .fillMaxWidth()
             .aspectRatio(1f)
             .testTag("pace_clock_canvas")
-            .semantics { contentDescription = "Poolside pace clock, $formattedRemaining remaining" },
+            .semantics { contentDescription = clockContentDesc },
         contentAlignment = Alignment.Center,
     ) {
         Canvas(modifier = Modifier.fillMaxSize().padding(8.dp)) {
@@ -254,7 +257,9 @@ private fun CenterClockReadout(
         modifier = Modifier.padding(horizontal = 32.dp, vertical = 20.dp),
     ) {
         Text(
-            text = if (isRunning) "SEND-OFF" else "READY",
+            text = stringResource(
+                if (isRunning) R.string.clock_state_send_off else R.string.clock_state_ready,
+            ),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
@@ -269,7 +274,10 @@ private fun CenterClockReadout(
             modifier = Modifier.testTag("pace_clock_readout"),
         )
         Text(
-            text = "INT ${SwimPhysicsEngine.formatTimeMMSS(sendOffSeconds)}",
+            text = stringResource(
+                R.string.clock_interval_format,
+                SwimPhysicsEngine.formatTimeMMSS(sendOffSeconds),
+            ),
             style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp),
             color = MaterialTheme.colorScheme.primary,
             maxLines = 1,

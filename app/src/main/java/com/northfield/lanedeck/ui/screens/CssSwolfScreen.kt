@@ -37,9 +37,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.northfield.lanedeck.R
 import com.northfield.lanedeck.domain.CssResult
 import com.northfield.lanedeck.domain.CssTestInput
 import com.northfield.lanedeck.domain.PoolCourse
@@ -74,7 +76,7 @@ fun CssSwolfScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
-            text = "CSS & SWOLF Lab",
+            text = stringResource(R.string.css_swolf_lab_title),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
         )
@@ -92,7 +94,12 @@ fun CssSwolfScreen(
                     },
                     label = { Text(stroke.label) },
                     trailingIcon = if (locked) {
-                        { Icon(Icons.Default.Lock, contentDescription = "Pro feature") }
+                        {
+                            Icon(
+                                Icons.Default.Lock,
+                                contentDescription = stringResource(R.string.cd_pro_feature),
+                            )
+                        }
                     } else {
                         null
                     },
@@ -144,7 +151,7 @@ private fun CssCalculatorCard(
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
-                text = "Critical Swim Speed (400${course.unitLabel} / 200${course.unitLabel})",
+                text = stringResource(R.string.css_card_title_format, course.unitLabel, course.unitLabel),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
@@ -152,14 +159,14 @@ private fun CssCalculatorCard(
                 OutlinedTextField(
                     value = t400Input,
                     onValueChange = { t400Input = it },
-                    label = { Text("400${course.unitLabel} Time (m:ss)") },
+                    label = { Text(stringResource(R.string.css_400_label_format, course.unitLabel)) },
                     singleLine = true,
                     modifier = Modifier.weight(1f).testTag("input_t400"),
                 )
                 OutlinedTextField(
                     value = t200Input,
                     onValueChange = { t200Input = it },
-                    label = { Text("200${course.unitLabel} Time (m:ss)") },
+                    label = { Text(stringResource(R.string.css_200_label_format, course.unitLabel)) },
                     singleLine = true,
                     modifier = Modifier.weight(1f).testTag("input_t200"),
                 )
@@ -179,12 +186,12 @@ private fun CssCalculatorCard(
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("btn_calculate_css"),
             ) {
-                Text("Compute & Save CSS Pace")
+                Text(stringResource(R.string.btn_compute_save_css))
             }
 
             val fallbackCss = "${SwimPhysicsEngine.formatTimeMMSS(latestCssPace100)} / 100${course.unitLabel}"
             Text(
-                text = "Current CSS: ${lastCssPreview ?: fallbackCss}",
+                text = stringResource(R.string.css_current_format, lastCssPreview ?: fallbackCss),
                 style = TabularMetricStyle,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.testTag("txt_css_result"),
@@ -229,7 +236,7 @@ private fun SwolfCalculatorCard(
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
-                text = "SWOLF Stroke Efficiency (${course.shortLabel} length)",
+                text = stringResource(R.string.swolf_card_title_format, course.shortLabel),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
@@ -237,7 +244,7 @@ private fun SwolfCalculatorCard(
                 OutlinedTextField(
                     value = strokesInput,
                     onValueChange = { strokesInput = it },
-                    label = { Text("Strokes / length") },
+                    label = { Text(stringResource(R.string.swolf_strokes_label)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                     modifier = Modifier.weight(1f).testTag("input_swolf_strokes"),
@@ -245,7 +252,7 @@ private fun SwolfCalculatorCard(
                 OutlinedTextField(
                     value = secondsInput,
                     onValueChange = { secondsInput = it },
-                    label = { Text("Seconds / length") },
+                    label = { Text(stringResource(R.string.swolf_seconds_label)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                     modifier = Modifier.weight(1f).testTag("input_swolf_seconds"),
@@ -262,7 +269,7 @@ private fun SwolfCalculatorCard(
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("btn_calculate_swolf"),
             ) {
-                Text("Log SWOLF Score")
+                Text(stringResource(R.string.btn_log_swolf))
             }
             lastSwolfPreview?.let { preview ->
                 Text(
@@ -285,19 +292,18 @@ private fun ProStrokeMatrixCard(state: LaneDeckUiState, onOpenPro: () -> Unit) {
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                text = "Multi-Stroke CSS & SWOLF Matrix",
+                text = stringResource(R.string.pro_matrix_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
             if (!state.billing.isPro) {
                 Text(
-                    text = "Track Backstroke, Breaststroke, Butterfly & IM longitudinal analytics " +
-                        "with LaneDeck Pro.",
+                    text = stringResource(R.string.pro_matrix_desc),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 OutlinedButton(onClick = onOpenPro, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text("Unlock Multi-Stroke Matrix")
+                    Text(stringResource(R.string.btn_unlock_matrix))
                 }
             } else {
                 SwimStroke.entries.forEach { stroke ->
@@ -334,7 +340,11 @@ private fun RecentTelemetryCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Recent Telemetry", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(
+                stringResource(R.string.recent_telemetry_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
             state.cssTests.take(5).forEach { css ->
                 val formatted = SwimPhysicsEngine.formatTimeMMSS(css.paceSecondsPer100)
                 Row(
@@ -348,7 +358,10 @@ private fun RecentTelemetryCard(
                         modifier = Modifier.weight(1f),
                     )
                     IconButton(onClick = { onDeleteCss(css.id) }) {
-                        Icon(Icons.Default.Delete, contentDescription = "Delete CSS record")
+                        Icon(
+                            Icons.Default.Delete,
+                            contentDescription = stringResource(R.string.cd_delete_css),
+                        )
                     }
                 }
             }
@@ -361,7 +374,10 @@ private fun RecentTelemetryCard(
                 ) {
                     Text(text = line, style = TabularMetricStyle, modifier = Modifier.weight(1f))
                     IconButton(onClick = { onDeleteSwolf(log.id) }) {
-                        Icon(Icons.Default.Delete, contentDescription = "Delete SWOLF record")
+                        Icon(
+                            Icons.Default.Delete,
+                            contentDescription = stringResource(R.string.cd_delete_swolf),
+                        )
                     }
                 }
             }

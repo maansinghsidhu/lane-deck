@@ -35,11 +35,13 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.northfield.lanedeck.R
 import com.northfield.lanedeck.domain.PoolCourse
 import com.northfield.lanedeck.ui.screens.BuilderWhiteboardScreen
 import com.northfield.lanedeck.ui.screens.CssSwolfScreen
@@ -171,7 +173,7 @@ private fun PoolsideDeckTopBar(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
-                        text = "LANEDECK",
+                        text = stringResource(R.string.brand_lanedeck),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
@@ -182,7 +184,7 @@ private fun PoolsideDeckTopBar(
                             shape = RoundedCornerShape(8.dp),
                         ) {
                             Text(
-                                text = "PRO",
+                                text = stringResource(R.string.badge_pro),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
