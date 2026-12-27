@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LaneDeck</string>
+    <string name="tile_pace_clock_label">पेस क्लॉक</string>
+    <string name="tile_pace_clock_subtitle">पूलसाइड डेक</string>
+    <string name="notification_channel_pace_clock">पूलसाइड पेस क्लॉक</string>
+    <string name="notification_channel_pace_clock_desc">सक्रिय स्विम गो-काउंटdown प्रदर्शित करता है</string>
+    <string name="deck_timer_running">गो-इंटरवल सक्रिय</string>
+    <string name="action_stop_clock">क्लॉक बंद करें</string>
+    <string name="widget_default_deck">CSS थ्रेशोल्ड सेट</string>
+    <string name="widget_css_label">CSS / 100</string>
+    <string name="widget_swolf_label">SWOLF</string>
+    <string name="shortcut_clock_short">पेस क्लॉक</string>
+    <string name="shortcut_clock_long">पूलसाइड पेस क्लॉक खोलें</string>
+    <string name="shortcut_css_short">CSS &amp; SWOLF</string>
+    <string name="shortcut_css_long">CSS और SWOLF की गणना करें</string>
+    <string name="shortcut_builder_short">व्हाइटबोर्ड AI</string>
+    <string name="shortcut_builder_long">कोच व्हाइटबोर्ड स्कैन करें</string>
+</resources>

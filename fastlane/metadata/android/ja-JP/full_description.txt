@@ -1,0 +1,3 @@
+LaneDeckは競泳選手とコーチのためのオフライン対応アプリです。4色ペースクロック、CSS計算機、SWOLFトラッカーを搭載。
+
+プライバシーポリシー: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#lane-deck

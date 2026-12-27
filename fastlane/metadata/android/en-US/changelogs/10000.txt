@@ -1,0 +1,1 @@
+Initial stable release of LaneDeck: offline CSS calculator, SWOLF tracker, poolside pace clock, and wet-finger set deck.

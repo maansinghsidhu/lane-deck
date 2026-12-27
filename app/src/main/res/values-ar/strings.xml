@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LaneDeck</string>
+    <string name="tile_pace_clock_label">ساعة التدريب</string>
+    <string name="tile_pace_clock_subtitle">حافة المسبح</string>
+    <string name="notification_channel_pace_clock">ساعة مسبح السباحة</string>
+    <string name="notification_channel_pace_clock_desc">يعرض العد التنازلي لانطلاق السباحة</string>
+    <string name="deck_timer_running">فترة الانطلاق نشطة</string>
+    <string name="action_stop_clock">إيقاف الساعة</string>
+    <string name="widget_default_deck">مجموعة عتبة CSS</string>
+    <string name="widget_css_label">CSS / 100</string>
+    <string name="widget_swolf_label">SWOLF</string>
+    <string name="shortcut_clock_short">ساعة التدريب</string>
+    <string name="shortcut_clock_long">فتح ساعة حافة المسبح</string>
+    <string name="shortcut_css_short">CSS و SWOLF</string>
+    <string name="shortcut_css_long">حساب CSS و SWOLF</string>
+    <string name="shortcut_builder_short">ذكاء السبورة</string>
+    <string name="shortcut_builder_long">مسح سبورة المدرب</string>
+</resources>

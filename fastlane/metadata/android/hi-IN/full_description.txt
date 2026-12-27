@@ -1,0 +1,3 @@
+LaneDeck तैराकों और कोच के लिए ऑफलाइन ऐप है। 4-रंग पेस क्लॉक, CSS कैलकुलेटर और SWOLF ट्रैकर।
+
+गोपनीयता नीति: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#lane-deck

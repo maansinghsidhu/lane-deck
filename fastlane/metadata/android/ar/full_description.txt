@@ -1,0 +1,3 @@
+LaneDeck هو تطبيق غير متصل بالإنترنت للسباحين والمدربين. يضم ساعة تدريب بأربعة ألوان وحاسبة CSS وتتبع SWOLF.
+
+سياسة الخصوصية: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#lane-deck

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LaneDeck</string>
+    <string name="tile_pace_clock_label">Pace Clock</string>
+    <string name="tile_pace_clock_subtitle">Poolside Deck</string>
+    <string name="notification_channel_pace_clock">Poolside Pace Clock</string>
+    <string name="notification_channel_pace_clock_desc">Shows active swim send-off countdown timer</string>
+    <string name="deck_timer_running">Send-off interval active</string>
+    <string name="action_stop_clock">Stop Clock</string>
+    <string name="widget_default_deck">CSS Threshold Set</string>
+    <string name="widget_css_label">CSS / 100</string>
+    <string name="widget_swolf_label">SWOLF</string>
+    <string name="shortcut_clock_short">Pace Clock</string>
+    <string name="shortcut_clock_long">Launch Poolside Pace Clock</string>
+    <string name="shortcut_css_short">CSS &amp; SWOLF</string>
+    <string name="shortcut_css_long">Calculate CSS &amp; SWOLF</string>
+    <string name="shortcut_builder_short">Whiteboard AI</string>
+    <string name="shortcut_builder_long">Scan Coach Whiteboard</string>
+</resources>

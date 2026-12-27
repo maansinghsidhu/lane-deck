@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LaneDeck</string>
+    <string name="tile_pace_clock_label">Jam Pace</string>
+    <string name="tile_pace_clock_subtitle">Dek Kolam Renang</string>
+    <string name="notification_channel_pace_clock">Jam Pace Kolam Renang</string>
+    <string name="notification_channel_pace_clock_desc">Menampilkan hitung mundur keberangkatan renang aktif</string>
+    <string name="deck_timer_running">Interval keberangkatan aktif</string>
+    <string name="action_stop_clock">Hentikan Jam</string>
+    <string name="widget_default_deck">Set Ambang Batas CSS</string>
+    <string name="widget_css_label">CSS / 100</string>
+    <string name="widget_swolf_label">SWOLF</string>
+    <string name="shortcut_clock_short">Jam Pace</string>
+    <string name="shortcut_clock_long">Buka Jam Pace Kolam</string>
+    <string name="shortcut_css_short">CSS &amp; SWOLF</string>
+    <string name="shortcut_css_long">Hitung CSS &amp; SWOLF</string>
+    <string name="shortcut_builder_short">AI Papan</string>
+    <string name="shortcut_builder_long">Pindai Papan Pelatih</string>
+</resources>

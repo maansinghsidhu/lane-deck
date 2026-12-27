@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LaneDeck</string>
+    <string name="tile_pace_clock_label">Kulvar Saati</string>
+    <string name="tile_pace_clock_subtitle">Havuz Kenarı Desteği</string>
+    <string name="notification_channel_pace_clock">Havuz Kenarı Kulvar Saati</string>
+    <string name="notification_channel_pace_clock_desc">Aktif yüzme çıkış geri sayımını gösterir</string>
+    <string name="deck_timer_running">Çıkış aralığı aktif</string>
+    <string name="action_stop_clock">Saati Durdur</string>
+    <string name="widget_default_deck">CSS Eşik Seti</string>
+    <string name="widget_css_label">CSS / 100</string>
+    <string name="widget_swolf_label">SWOLF</string>
+    <string name="shortcut_clock_short">Kulvar Saati</string>
+    <string name="shortcut_clock_long">Havuz Saatini Başlat</string>
+    <string name="shortcut_css_short">CSS &amp; SWOLF</string>
+    <string name="shortcut_css_long">CSS ve SWOLF Hesapla</string>
+    <string name="shortcut_builder_short">Yazı Tahtası AI</string>
+    <string name="shortcut_builder_long">Antrenör Tahtasını Tara</string>
+</resources>

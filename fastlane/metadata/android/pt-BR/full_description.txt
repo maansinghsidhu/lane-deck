@@ -1,0 +1,11 @@
+LaneDeck é o aplicativo essencial para nadadores competitivos e técnicos. Projetado para a borda da piscina com relógio de pace de 4 cores, baralho de séries e calculadora de CSS.
+
+### Recursos Principais
+- **Relógio de Pace**: Timer de saída otimizado para visibilidade sob sol e água.
+- **CSS (Critical Swim Speed)**: Cálculo exato de limiar por 100m.
+- **SWOLF**: Monitoramento de braçadas e tempo.
+- **Séries na Borda**: Gerencie treinos sem falhas com dedos molhados.
+- **Widgets e Atalhos**: Acesso instantâneo.
+- **Privacidade Total**: 100% offline.
+
+Política de Privacidade: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#lane-deck

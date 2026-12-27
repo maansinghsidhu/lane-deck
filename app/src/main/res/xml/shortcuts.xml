@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="pace_clock"
+        android:enabled="true"
+        android:icon="@drawable/ic_lanedeck_tile"
+        android:shortcutShortLabel="@string/shortcut_clock_short"
+        android:shortcutLongLabel="@string/shortcut_clock_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.northfield.lanedeck"
+            android:targetClass="com.northfield.lanedeck.MainActivity">
+            <extra android:name="extra_start_clock" android:value="true" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="css_calc"
+        android:enabled="true"
+        android:icon="@drawable/ic_lanedeck_tile"
+        android:shortcutShortLabel="@string/shortcut_css_short"
+        android:shortcutLongLabel="@string/shortcut_css_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.northfield.lanedeck"
+            android:targetClass="com.northfield.lanedeck.MainActivity">
+            <extra android:name="extra_destination" android:value="css" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="whiteboard_ai"
+        android:enabled="true"
+        android:icon="@drawable/ic_lanedeck_tile"
+        android:shortcutShortLabel="@string/shortcut_builder_short"
+        android:shortcutLongLabel="@string/shortcut_builder_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.northfield.lanedeck"
+            android:targetClass="com.northfield.lanedeck.MainActivity">
+            <extra android:name="extra_destination" android:value="builder" />
+        </intent>
+    </shortcut>
+</shortcuts>
