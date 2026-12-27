@@ -63,6 +63,7 @@ class LaneDeckUiTest {
         composeRule.onNodeWithTag("txt_pro_header").assertTextContains("LaneDeck Pro Active")
 
         composeRule.onNodeWithTag("nav_builder").performScrollTo().performClick()
+        composeRule.onNodeWithTag("btn_preset_css_threshold").performScrollTo()
         composeRule.onNodeWithTag("btn_scan_whiteboard").performScrollTo().performClick()
         composeRule.waitUntil(timeoutMillis = 5000L) {
             composeRule.onAllNodesWithTag("txt_whiteboard_source").fetchSemanticsNodes().isNotEmpty()
