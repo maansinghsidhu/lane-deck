@@ -12,34 +12,42 @@ appId: com.northfield.lanedeck
     direction: DOWN
 - tapOn:
     id: "input_t400"
+    point: "90%,60%"
 - eraseText: 10
 - inputText: "6:00"
 - tapOn:
     id: "input_t200"
+    point: "90%,60%"
 - eraseText: 10
 - inputText: "2:50"
 - hideKeyboard
 - scrollUntilVisible:
     element:
-      id: "btn_calculate_css"
+      id: "txt_css_result"
     direction: DOWN
 - tapOn:
     id: "btn_calculate_css"
-- assertVisible: "1:35"
+- assertVisible:
+    id: "txt_css_result"
+    text: ".*1:35.*"
 - scrollUntilVisible:
     element:
       id: "card_pro_matrix"
     direction: DOWN
 - tapOn:
     id: "input_swolf_strokes"
+    point: "90%,60%"
 - eraseText: 5
 - inputText: "15"
 - tapOn:
     id: "input_swolf_seconds"
+    point: "90%,60%"
 - eraseText: 5
 - inputText: "20"
 - hideKeyboard
 - tapOn:
     id: "btn_calculate_swolf"
-- assertVisible: "SWOLF 35"
+- assertVisible:
+    id: "txt_swolf_result"
+    text: ".*SWOLF 35.*"
 - takeScreenshot: "01-css-swolf-calculator"
