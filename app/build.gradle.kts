@@ -129,6 +129,10 @@ ksp {
     arg("room.incremental", "true")
 }
 
+tasks.matching { it.name == "kspReleaseKotlin" }.configureEach {
+    mustRunAfter(tasks.matching { it.name == "kspDebugKotlin" })
+}
+
 detekt {
     config.setFrom(rootProject.file("config/detekt/detekt.yml"))
     buildUponDefaultConfig = true
