@@ -28,7 +28,7 @@ appId: com.northfield.lanedeck
 - assertVisible: "1:35"
 - scrollUntilVisible:
     element:
-      id: "btn_calculate_swolf"
+      id: "card_pro_matrix"
     direction: DOWN
 - tapOn:
     id: "input_swolf_strokes"

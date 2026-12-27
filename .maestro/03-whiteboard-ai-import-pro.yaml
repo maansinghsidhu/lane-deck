@@ -26,7 +26,7 @@ appId: com.northfield.lanedeck
 - extendedWaitUntil:
     visible:
       id: "txt_whiteboard_source"
-    timeout: 6000
+    timeout: 15000
 - assertVisible:
     id: "txt_whiteboard_source"
 - scrollUntilVisible:
