@@ -59,15 +59,17 @@ fun SweepPaceClockCanvas(
     )
 
     val progressFraction = (elapsedSeconds.toFloat() / safeSendOff.toFloat()).coerceIn(0f, 1f)
-    val ringTrackColor = MaterialTheme.colorScheme.surfaceVariant
-    val tickColor = MaterialTheme.colorScheme.onSurfaceVariant
-    val centerSurfaceColor = MaterialTheme.colorScheme.surface
-    val flashGlowColor = if (flashActive && remainingSeconds in 1..3) {
-        BuoyOrangeBright
-    } else {
-        Color.Transparent
-    }
-    val sectorColor = resolveSectorColor(remainingSeconds, isRunning)
+    val dialStyle = PaceDialStyle(
+        ringTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+        tickColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        centerSurfaceColor = MaterialTheme.colorScheme.surface,
+        flashGlowColor = if (flashActive && remainingSeconds in 1..3) {
+            BuoyOrangeBright
+        } else {
+            Color.Transparent
+        },
+        sectorColor = resolveSectorColor(remainingSeconds, isRunning),
+    )
     val formattedRemaining = SwimPhysicsEngine.formatTimeMMSS(remainingSeconds)
 
     Box(
@@ -83,11 +85,7 @@ fun SweepPaceClockCanvas(
             drawPaceClockDial(
                 animatedSweep = animatedSweep,
                 progressFraction = progressFraction,
-                ringTrackColor = ringTrackColor,
-                tickColor = tickColor,
-                centerSurfaceColor = centerSurfaceColor,
-                flashGlowColor = flashGlowColor,
-                sectorColor = sectorColor,
+                style = dialStyle,
             )
         }
         CenterClockReadout(
@@ -104,14 +102,18 @@ private fun resolveSectorColor(remainingSeconds: Int, isRunning: Boolean): Color
     else -> PaceCyanBright
 }
 
+private data class PaceDialStyle(
+    val ringTrackColor: Color,
+    val tickColor: Color,
+    val centerSurfaceColor: Color,
+    val flashGlowColor: Color,
+    val sectorColor: Color,
+)
+
 private fun DrawScope.drawPaceClockDial(
     animatedSweep: Float,
     progressFraction: Float,
-    ringTrackColor: Color,
-    tickColor: Color,
-    centerSurfaceColor: Color,
-    flashGlowColor: Color,
-    sectorColor: Color,
+    style: PaceDialStyle,
 ) {
     val diameter = size.minDimension
     val radius = diameter / 2f
@@ -121,10 +123,10 @@ private fun DrawScope.drawPaceClockDial(
     val arcSize = Size(diameter - arcInset * 2f, diameter - arcInset * 2f)
     val arcTopLeft = Offset(arcInset, arcInset)
 
-    if (flashGlowColor != Color.Transparent) {
-        drawCircle(color = flashGlowColor.copy(alpha = 0.22f), radius = radius, center = center)
+    if (style.flashGlowColor != Color.Transparent) {
+        drawCircle(color = style.flashGlowColor.copy(alpha = 0.22f), radius = radius, center = center)
     }
-    drawCircle(color = centerSurfaceColor, radius = radius - outerStroke * 0.7f, center = center)
+    drawCircle(color = style.centerSurfaceColor, radius = radius - outerStroke * 0.7f, center = center)
 
     val quadrants = listOf(
         -90f to PaceCyanBright,
@@ -147,7 +149,7 @@ private fun DrawScope.drawPaceClockDial(
     val innerInset = arcInset + outerStroke * 0.75f
     val innerSize = Size(arcSize.width - outerStroke * 1.5f, arcSize.height - outerStroke * 1.5f)
     drawArc(
-        color = ringTrackColor.copy(alpha = 0.35f),
+        color = style.ringTrackColor.copy(alpha = 0.35f),
         startAngle = -90f,
         sweepAngle = 360f,
         useCenter = false,
@@ -156,7 +158,7 @@ private fun DrawScope.drawPaceClockDial(
         style = Stroke(width = outerStroke * 0.38f),
     )
     drawArc(
-        color = sectorColor,
+        color = style.sectorColor,
         startAngle = -90f,
         sweepAngle = progressFraction * 360f,
         useCenter = false,
@@ -165,7 +167,7 @@ private fun DrawScope.drawPaceClockDial(
         style = Stroke(width = outerStroke * 0.42f, cap = StrokeCap.Round),
     )
 
-    drawWallTicks(center, radius, outerStroke, tickColor, sectorColor)
+    drawWallTicks(center, radius, outerStroke, style.tickColor, style.sectorColor)
     drawSweepHand(center, radius, outerStroke, animatedSweep)
 }
 

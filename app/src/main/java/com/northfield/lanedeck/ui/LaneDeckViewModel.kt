@@ -351,11 +351,8 @@ class LaneDeckViewModel(
         if (result != null && tLong != null && tShort != null) {
             viewModelScope.launch {
                 repository.recordCssTest(
-                    stroke = input.stroke,
-                    course = input.course,
-                    longDistanceMeters = input.longDistanceMeters,
+                    input = input,
                     longTimeSeconds = tLong,
-                    shortDistanceMeters = input.shortDistanceMeters,
                     shortTimeSeconds = tShort,
                     result = result,
                 )

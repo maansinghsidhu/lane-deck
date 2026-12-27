@@ -194,18 +194,22 @@ object SwimPhysicsEngine {
         val trimmed = raw.trim()
         val parsed = when {
             trimmed.isEmpty() -> null
-            ':' in trimmed -> {
-                val parts = trimmed.split(':')
-                val mins = parts.getOrNull(0)?.toIntOrNull()
-                val secsDouble = parts.getOrNull(1)?.toDoubleOrNull()
-                if (parts.size == 2 && mins != null && secsDouble != null && mins >= 0 && secsDouble in 0.0..59.99) {
-                    mins * 60 + secsDouble.roundToInt()
-                } else {
-                    null
-                }
-            }
+            ':' in trimmed -> parseColonSeconds(trimmed)
             else -> trimmed.toDoubleOrNull()?.roundToInt()
         }
         return parsed?.takeIf { it > 0 }
+    }
+
+    private fun parseColonSeconds(trimmed: String): Int? {
+        val parts = trimmed.split(':')
+        if (parts.size != 2) return null
+        val mins = parts[0].toIntOrNull()
+        val secsDouble = parts[1].toDoubleOrNull()
+        val valid = mins != null && secsDouble != null && mins >= 0 && secsDouble in 0.0..59.99
+        return if (valid) {
+            mins!! * 60 + secsDouble!!.roundToInt()
+        } else {
+            null
+        }
     }
 }

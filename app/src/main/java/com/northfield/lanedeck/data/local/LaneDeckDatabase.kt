@@ -21,13 +21,14 @@ abstract class LaneDeckDatabase : RoomDatabase() {
         @Volatile
         private var instance: LaneDeckDatabase? = null
 
-        fun getInstance(context: Context): LaneDeckDatabase =
-            instance ?: synchronized(this) {
+        fun getInstance(context: Context): LaneDeckDatabase {
+            return instance ?: synchronized(this) {
                 instance ?: Room.databaseBuilder(
                     context.applicationContext,
                     LaneDeckDatabase::class.java,
                     "lanedeck.db",
                 ).build().also { instance = it }
             }
+        }
     }
 }

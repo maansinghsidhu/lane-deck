@@ -35,8 +35,8 @@ data class SwimSetDeckEntity(
     companion object {
         private val DEFAULT_JSON = Json { ignoreUnknownKeys = true }
 
-        fun fromDomain(deck: SwimSetDeck, json: Json = DEFAULT_JSON): SwimSetDeckEntity =
-            SwimSetDeckEntity(
+        fun fromDomain(deck: SwimSetDeck, json: Json = DEFAULT_JSON): SwimSetDeckEntity {
+            return SwimSetDeckEntity(
                 id = deck.id,
                 title = deck.title,
                 presetType = deck.presetType.name,
@@ -45,6 +45,7 @@ data class SwimSetDeckEntity(
                 createdAtEpochMs = deck.createdAtEpochMs,
                 isActive = deck.isActive,
             )
+        }
     }
 }
 

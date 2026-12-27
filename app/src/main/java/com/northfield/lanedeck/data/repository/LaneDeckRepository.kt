@@ -8,6 +8,8 @@ import com.northfield.lanedeck.data.local.LaneDeckPreferences
 import com.northfield.lanedeck.data.local.LaneDeckSettings
 import com.northfield.lanedeck.data.local.SwimSetDeckEntity
 import com.northfield.lanedeck.data.local.SwolfLogEntity
+import com.northfield.lanedeck.domain.CssResult
+import com.northfield.lanedeck.domain.CssTestInput
 import com.northfield.lanedeck.domain.ExportCodec
 import com.northfield.lanedeck.domain.PoolCourse
 import com.northfield.lanedeck.domain.SwimPhysicsEngine
@@ -67,21 +69,18 @@ class LaneDeckRepository(
     }
 
     suspend fun recordCssTest(
-        stroke: SwimStroke,
-        course: PoolCourse,
-        longDistanceMeters: Double,
+        input: CssTestInput,
         longTimeSeconds: Double,
-        shortDistanceMeters: Double,
         shortTimeSeconds: Double,
-        result: com.northfield.lanedeck.domain.CssResult,
+        result: CssResult,
     ): CssTestEntity {
         val entity = CssTestEntity(
             id = "css-${System.currentTimeMillis()}",
-            stroke = stroke.name,
-            course = course.name,
-            longDistanceMeters = longDistanceMeters,
+            stroke = input.stroke.name,
+            course = input.course.name,
+            longDistanceMeters = input.longDistanceMeters,
             longTimeSeconds = longTimeSeconds,
-            shortDistanceMeters = shortDistanceMeters,
+            shortDistanceMeters = input.shortDistanceMeters,
             shortTimeSeconds = shortTimeSeconds,
             cssMetersPerSecond = result.cssMetersPerSecond,
             paceSecondsPer100 = result.paceSecondsPer100,
@@ -138,8 +137,9 @@ class LaneDeckRepository(
         swolfLogs.forEach { dao.insertSwolfLog(it) }
     }
 
-    fun exportCsv(deck: SwimSetDeck, cssPaceSec: Int?, latestSwolf: Int?): String =
-        ExportCodec.exportDeckCsv(deck, cssPaceSec, latestSwolf)
+    fun exportCsv(deck: SwimSetDeck, cssPaceSec: Int?, latestSwolf: Int?): String {
+        return ExportCodec.exportDeckCsv(deck, cssPaceSec, latestSwolf)
+    }
 
     fun exportJson(deck: SwimSetDeck): String = ExportCodec.exportDeckJson(deck)
 
@@ -151,6 +151,7 @@ class LaneDeckRepository(
         return result
     }
 
-    fun exportKickboardPdf(deck: SwimSetDeck, cssPace100: String?, latestSwolf: Int?): Result<File> =
-        ExportCodec.exportLaminatedKickboardPdf(context, deck, cssPace100, latestSwolf)
+    fun exportKickboardPdf(deck: SwimSetDeck, cssPace100: String?, latestSwolf: Int?): Result<File> {
+        return ExportCodec.exportLaminatedKickboardPdf(context, deck, cssPace100, latestSwolf)
+    }
 }

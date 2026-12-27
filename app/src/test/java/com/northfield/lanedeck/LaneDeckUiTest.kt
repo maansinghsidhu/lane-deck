@@ -2,6 +2,7 @@ package com.northfield.lanedeck
 
 import android.app.Application
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -42,19 +43,19 @@ class LaneDeckUiTest {
         composeRule.onNodeWithTag("input_t200").performScrollTo().performTextReplacement("2:50")
         composeRule.onNodeWithTag("btn_calculate_css").performScrollTo().performClick()
         composeRule.onNodeWithTag("txt_css_result").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("1:35", substring = true).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("txt_css_result").assertTextContains("1:35", substring = true)
 
         composeRule.onNodeWithTag("input_swolf_strokes").performScrollTo().performTextReplacement("15")
         composeRule.onNodeWithTag("input_swolf_seconds").performScrollTo().performTextReplacement("20")
         composeRule.onNodeWithTag("btn_calculate_swolf").performScrollTo().performClick()
         composeRule.onNodeWithTag("txt_swolf_result").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("SWOLF 35", substring = true).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("txt_swolf_result").assertTextContains("SWOLF 35", substring = true)
 
         // Enable Debug Pro Preview and verify Whiteboard AI import & CSV export
         composeRule.onNodeWithTag("nav_pro").performScrollTo().performClick()
         composeRule.onNodeWithTag("switch_debug_pro_preview").performScrollTo().performClick()
         composeRule.onNodeWithTag("txt_pro_header").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("LaneDeck Pro Active").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("txt_pro_header").assertTextContains("LaneDeck Pro Active")
 
         composeRule.onNodeWithTag("nav_builder").performScrollTo().performClick()
         composeRule.onNodeWithTag("btn_scan_whiteboard").performScrollTo().performClick()

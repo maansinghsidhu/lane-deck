@@ -37,7 +37,8 @@ interface EntitlementRepository {
 class PlayBillingEntitlementRepository(
     context: Context,
     private val preferences: LaneDeckPreferences,
-) : EntitlementRepository, PurchasesUpdatedListener {
+) : EntitlementRepository,
+    PurchasesUpdatedListener {
 
     private val appContext = context.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)

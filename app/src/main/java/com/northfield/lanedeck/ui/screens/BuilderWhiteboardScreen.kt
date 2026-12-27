@@ -228,7 +228,10 @@ private fun PresetAndBlockEditorCard(
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("Quick Preset Generators", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 listOf(
                     WorkoutPresetType.CSS_THRESHOLD,
                     WorkoutPresetType.PYRAMID,
