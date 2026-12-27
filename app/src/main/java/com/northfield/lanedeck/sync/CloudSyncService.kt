@@ -3,6 +3,7 @@ package com.northfield.lanedeck.sync
 import android.content.Context
 import androidx.credentials.CredentialManager
 import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.FirebaseApp
@@ -79,7 +80,11 @@ class CloudSyncService(
                     .addCredentialOption(googleIdOption)
                     .build()
                 val credentialManager = CredentialManager.create(activityContext)
-                val result = credentialManager.getCredential(activityContext, request)
+                val result = try {
+                    credentialManager.getCredential(activityContext, request)
+                } catch (e: NoCredentialException) {
+                    throw IllegalStateException("No Google account credentials available on this device.", e)
+                }
                 val googleIdToken = GoogleIdTokenCredential.createFrom(result.credential.data)
                 val firebaseCred = GoogleAuthProvider.getCredential(googleIdToken.idToken, null)
                 val authResult = tenantAuth().signInWithCredential(firebaseCred).await()

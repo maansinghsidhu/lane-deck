@@ -1,5 +1,6 @@
 package com.northfield.lanedeck.tile
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Intent
 import android.os.Build
@@ -37,8 +38,14 @@ class PaceClockTileService : TileService() {
             )
             startActivityAndCollapse(pendingIntent)
         } else {
-            @Suppress("DEPRECATION")
-            startActivityAndCollapse(intent)
+            launchPreApi34TileIntent(intent)
         }
+    }
+
+    // Pre-API 34 devices only support startActivityAndCollapse(Intent); API 34+ uses PendingIntent above.
+    @Suppress("DEPRECATION")
+    @SuppressLint("StartActivityAndCollapseDeprecated")
+    private fun launchPreApi34TileIntent(intent: Intent) {
+        startActivityAndCollapse(intent)
     }
 }

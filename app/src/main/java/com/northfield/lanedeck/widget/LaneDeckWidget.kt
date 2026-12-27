@@ -2,6 +2,7 @@ package com.northfield.lanedeck.widget
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
@@ -73,7 +74,7 @@ private fun WidgetCardContent(
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
-            .background(ColorProvider(android.graphics.Color.parseColor("#06141B")))
+            .background(ColorProvider(Color(0xFF06141B)))
             .clickable(actionStartActivity<MainActivity>())
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -81,7 +82,7 @@ private fun WidgetCardContent(
         Text(
             text = labelTitle.uppercase(),
             style = TextStyle(
-                color = ColorProvider(android.graphics.Color.parseColor("#00A8E8")),
+                color = ColorProvider(Color(0xFF00A8E8)),
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
             ),
@@ -91,7 +92,7 @@ private fun WidgetCardContent(
             text = deckTitle,
             maxLines = 1,
             style = TextStyle(
-                color = ColorProvider(android.graphics.Color.parseColor("#EAF5FA")),
+                color = ColorProvider(Color(0xFFEAF5FA)),
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
             ),
@@ -102,14 +103,14 @@ private fun WidgetCardContent(
                 Text(
                     text = labelCss,
                     style = TextStyle(
-                        color = ColorProvider(android.graphics.Color.parseColor("#A5C4D4")),
+                        color = ColorProvider(Color(0xFFA5C4D4)),
                         fontSize = 11.sp,
                     ),
                 )
                 Text(
                     text = cssPace,
                     style = TextStyle(
-                        color = ColorProvider(android.graphics.Color.parseColor("#00A8E8")),
+                        color = ColorProvider(Color(0xFF00A8E8)),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                     ),
@@ -119,14 +120,14 @@ private fun WidgetCardContent(
                 Text(
                     text = labelSwolf,
                     style = TextStyle(
-                        color = ColorProvider(android.graphics.Color.parseColor("#A5C4D4")),
+                        color = ColorProvider(Color(0xFFA5C4D4)),
                         fontSize = 11.sp,
                     ),
                 )
                 Text(
                     text = latestSwolf,
                     style = TextStyle(
-                        color = ColorProvider(android.graphics.Color.parseColor("#FF6B35")),
+                        color = ColorProvider(Color(0xFFFF6B35)),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                     ),
