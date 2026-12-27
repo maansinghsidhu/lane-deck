@@ -9,16 +9,16 @@
     <string name="notification_channel_pace_clock">Horloge de rythme de piscine</string>
     <string name="notification_channel_pace_clock_desc">Affiche le minuteur de compte à rebours de départ actif</string>
     <string name="deck_timer_running">Intervalle de départ actif</string>
-    <string name="action_stop_clock">Arrêter l\\'horloge</string>
+    <string name="action_stop_clock">Arrêter l\'horloge</string>
     <string name="widget_default_deck">Série de seuil CSS</string>
     <string name="widget_css_label">CSS / 100</string>
     <string name="widget_swolf_label">SWOLF</string>
     <string name="shortcut_clock_short">Horloge de rythme</string>
-    <string name="shortcut_clock_long">Lancer l\\'horloge de rythme de piscine</string>
+    <string name="shortcut_clock_long">Lancer l\'horloge de rythme de piscine</string>
     <string name="shortcut_css_short">CSS &amp; SWOLF</string>
     <string name="shortcut_css_long">Calculer CSS &amp; SWOLF</string>
     <string name="shortcut_builder_short">Tableau IA</string>
-    <string name="shortcut_builder_long">Scanner le tableau de l\\'entraîneur</string>
+    <string name="shortcut_builder_long">Scanner le tableau de l\'entraîneur</string>
 
     <string name="clock_state_send_off">DÉPART</string>
     <string name="clock_state_ready">PRÊT</string>
@@ -31,18 +31,18 @@
     <string name="card_send_off_format">Départ %1$s</string>
     <string name="card_rest_format">Rec. ~%1$ds</string>
 
-    <string name="action_create_first_deck">Créer votre première série d\\'entraînement</string>
+    <string name="action_create_first_deck">Créer votre première série d\'entraînement</string>
     <string name="deck_default_title">Série de rythme de piscine</string>
     <string name="deck_summary_format">%1$d%2$s total · %3$d blocs</string>
-    <string name="deck_ready_subtitle">Prêt pour le chronométrage d\\'intervalles au bord du bassin</string>
+    <string name="deck_ready_subtitle">Prêt pour le chronométrage d\'intervalles au bord du bassin</string>
     <string name="deck_css_format">CSS %1$s</string>
     <string name="cd_pause_clock">Mettre en pause</string>
-    <string name="cd_start_clock">Démarrer l\\'horloge</string>
+    <string name="cd_start_clock">Démarrer l\'horloge</string>
     <string name="action_pause">PAUSE</string>
     <string name="action_start_deck">DÉMARRER LA SÉRIE</string>
     <string name="cd_next_rep">Répétition suivante</string>
     <string name="action_next">SUIVANT</string>
-    <string name="cd_reset_clock">Réinitialiser l\\'horloge</string>
+    <string name="cd_reset_clock">Réinitialiser l\'horloge</string>
     <string name="cue_audio_on">Bips audio ACTIVÉS</string>
     <string name="cue_audio_muted">Audio désactivé</string>
     <string name="cue_flash_on">Alerte flash 3s ACTIVÉE</string>
@@ -63,26 +63,26 @@
     <string name="pro_matrix_desc">Suivez les analyses longitudinales du dos, de la brasse, du papillon et du 4 nages avec LaneDeck Pro.</string>
     <string name="btn_unlock_matrix">Déverrouiller la matrice multi-nage</string>
     <string name="recent_telemetry_title">Télémétrie récente</string>
-    <string name="cd_delete_css">Supprimer l\\'enregistrement CSS</string>
-    <string name="cd_delete_swolf">Supprimer l\\'enregistrement SWOLF</string>
+    <string name="cd_delete_css">Supprimer l\'enregistrement CSS</string>
+    <string name="cd_delete_swolf">Supprimer l\'enregistrement SWOLF</string>
 
-    <string name="builder_title">Créateur d\\'entraînements &amp; Tableau IA</string>
-    <string name="whiteboard_ocr_title">OCR de tableau d\\'entraîneur (Gemini 2.5 Flash)</string>
-    <string name="whiteboard_ocr_desc_pro">Sélectionnez la photo d\\'un tableau de bord de piscine ou collez les abréviations de l\\'entraîneur pour générer des séries.</string>
+    <string name="builder_title">Créateur d\'entraînements &amp; Tableau IA</string>
+    <string name="whiteboard_ocr_title">OCR de tableau d\'entraîneur (Gemini 2.5 Flash)</string>
+    <string name="whiteboard_ocr_desc_pro">Sélectionnez la photo d\'un tableau de bord de piscine ou collez les abréviations de l\'entraîneur pour générer des séries.</string>
     <string name="whiteboard_ocr_desc_free">Fonction Pro : convertissez les tableaux manuscrits et les PDF en fiches de séries.</string>
-    <string name="whiteboard_notes_label">Texte ou notes du tableau de l\\'entraîneur</string>
+    <string name="whiteboard_notes_label">Texte ou notes du tableau de l\'entraîneur</string>
     <string name="btn_photo_attached">Photo jointe</string>
     <string name="btn_pick_photo">Choisir une photo</string>
     <string name="btn_import_to_deck">Importer dans la série</string>
     <string name="btn_unlock_pro_scan">Déverrouiller le scan Pro</string>
-    <string name="whiteboard_last_source_format">Dernière source d\\'importation : %1$s</string>
+    <string name="whiteboard_last_source_format">Dernière source d\'importation : %1$s</string>
     <string name="quick_presets_title">Générateurs de présélections</string>
     <string name="saved_decks_title">Séries enregistrées</string>
     <string name="add_block_title">Ajouter un bloc à la série active</string>
     <string name="label_reps">Réps</string>
     <string name="label_dist">Dist</string>
     <string name="label_rest_s">Repos (s)</string>
-    <string name="label_coach_cue">Consigne de l\\'entraîneur (optionnel)</string>
+    <string name="label_coach_cue">Consigne de l\'entraîneur (optionnel)</string>
     <string name="btn_append_block">Ajouter le bloc</string>
     <string name="cd_remove_block">Supprimer le bloc</string>
     <string name="exports_card_title">Exportations &amp; Fiche plastifiée de bassin</string>
@@ -100,7 +100,7 @@
 
     <string name="pro_header_active">LaneDeck Pro actif</string>
     <string name="pro_header_free">Passer à LaneDeck Pro</string>
-    <string name="pro_value_prop">Débloquez l\\'OCR de tableau Gemini 2.5 Flash, les analyses CSS/SWOLF multi-nage, les PDF plastifiés et la synchro cloud.</string>
+    <string name="pro_value_prop">Débloquez l\'OCR de tableau Gemini 2.5 Flash, les analyses CSS/SWOLF multi-nage, les PDF plastifiés et la synchro cloud.</string>
     <string name="btn_restore_purchases">Restaurer les achats Google Play</string>
     <string name="debug_pro_preview_title">Débogage / Aperçu Pro hors ligne</string>
     <string name="debug_pro_preview_desc">Bouton de vérification locale pour tester les fonctions Pro sans Google Play.</string>
@@ -115,6 +115,6 @@
     <string name="btn_sync_now">Synchroniser</string>
     <string name="prefs_title">Affichage de bassin &amp; Confidentialité</string>
     <string name="prefs_dynamic_color">Couleurs dynamiques Material You</string>
-    <string name="prefs_keep_awake">Garder l\\'horloge de bassin active</string>
+    <string name="prefs_keep_awake">Garder l\'horloge de bassin active</string>
     <string name="btn_privacy_policy">Politique de confidentialité (Northfield Software LTD)</string>
 </resources>
